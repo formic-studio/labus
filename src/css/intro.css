@@ -184,7 +184,7 @@
 [data-component='intro'] .intro-card-title,
 [data-component='intro'] .intro-card-number {
   grid-row: 1;
-  align-self: end;
+  align-self: first baseline;
   margin: 0;
   color: inherit;
 }
