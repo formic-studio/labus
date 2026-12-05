@@ -1,4 +1,7 @@
 const PINNED = 'data-photo-stack-pinned';
+const ENTRANCE_CARD_MS = 540;
+const ENTRANCE_STAGGER_MS = 300;
+const ENTRANCE_SCROLL_STEPS = 0.8;
 const BACK_OFFSET = -5.8;
 const BACK_ROTATION = 5.49;
 const EXIT_END = 0.46;
@@ -66,24 +69,66 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
   backing.alt = '';
   backing.setAttribute('aria-hidden', 'true');
 
+  const orange = element.querySelector<HTMLElement>(':scope > [data-photo-stack-card="orange"]');
+  const entranceCards = orange ? [backing, orange, first] : [backing, first];
+  const entranceDuration = ENTRANCE_CARD_MS + (entranceCards.length - 1) * ENTRANCE_STAGGER_MS;
+  const entranceSteps = typeof element.animate === 'function' ? ENTRANCE_SCROLL_STEPS : 0;
+  const steps = entranceSteps + cards.length;
+
   let distance = 0;
   let previousIndex = -1;
   let previousProgress = 0;
   let frame: number | undefined;
   let focusFrame: number | undefined;
   let paintedCards: HTMLElement[] = [];
+  let entrance: Animation[] = [];
+
+  function finishEntrance(): void {
+    for (const animation of entrance) {
+      animation.onfinish = null;
+      animation.cancel();
+    }
+    entrance = [];
+  }
+
+  function paintEntrance(scrolled: number, entranceDistance: number): void {
+    const last = entrance.at(-1);
+    if (!last) return;
+
+    if (last.playState === 'paused') {
+      const { bottom, height } = element.getBoundingClientRect();
+      const viewport = document.documentElement.clientHeight;
+      const bottomInset = Math.min(height * 0.12, Math.max(0, (viewport - height) / 2));
+      if (scrolled < 0 && bottom > viewport - bottomInset) return;
+      for (const animation of entrance) animation.play();
+    }
+
+    // Let fast scrolling advance the entrance so it settles before the first shuffle.
+    const scrollTime = clamp(scrolled / entranceDistance) * entranceDuration;
+    if (scrollTime >= entranceDuration) {
+      finishEntrance();
+    } else if (scrollTime > Number(last.currentTime)) {
+      for (const animation of entrance) animation.currentTime = scrollTime;
+    }
+  }
 
   function paint(): void {
     frame = undefined;
     if (!distance) return;
 
-    const position = clamp(-scene.getBoundingClientRect().top / distance) * cards.length;
+    const scrolled = -scene.getBoundingClientRect().top;
+    const entranceDistance = (distance * entranceSteps) / steps;
+    paintEntrance(scrolled, entranceDistance);
+
+    const position =
+      clamp((scrolled - entranceDistance) / (distance - entranceDistance)) * cards.length;
     const index = Math.min(Math.floor(position), cards.length - 1);
     const active = cards[index];
     if (!active) return;
 
-    const incoming = cards[index + 1];
-    const progress = incoming ? clamp((position - index - 0.18) / 0.76) : 0;
+    const next = cards[index + 1];
+    const progress = next ? clamp((position - index - 0.18) / 0.76) : 0;
+    const incoming = progress > 0 ? next : undefined;
     if (index === previousIndex && progress === previousProgress) return;
     previousIndex = index;
     previousProgress = progress;
@@ -138,6 +183,7 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     focusFrame = undefined;
     distance = 0;
     previousIndex = -1;
+    finishEntrance();
     scene.removeAttribute(PINNED);
     scene.style.removeProperty('--photo-stack-steps');
     if (tabIndex !== null) element.setAttribute('tabindex', tabIndex);
@@ -154,11 +200,32 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
 
     element.append(backing);
     element.removeAttribute('tabindex');
-    scene.style.setProperty('--photo-stack-steps', String(cards.length));
+    scene.style.setProperty('--photo-stack-steps', String(steps));
     scene.setAttribute(PINNED, '');
     setPose(cards[0], { layer: 4, opacity: 1 });
     setPose(backing, { layer: 0, opacity: 1, offset: BACK_OFFSET, rotation: BACK_ROTATION });
     paintedCards = [cards[0], backing];
+    if (entranceSteps) {
+      entrance = entranceCards.map((card, index) => {
+        const animation = card.animate(
+          [
+            { opacity: 0, transform: 'translateY(16%) scale(0.92)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          {
+            delay: index * ENTRANCE_STAGGER_MS,
+            duration: ENTRANCE_CARD_MS,
+            easing: 'cubic-bezier(0.25, 0, 0.25, 1)',
+            fill: 'both',
+          },
+        );
+        animation.pause();
+        animation.currentTime = 0;
+        return animation;
+      });
+      const last = entrance.at(-1);
+      if (last) last.onfinish = finishEntrance;
+    }
     measure();
   }
 
