@@ -1,7 +1,6 @@
 .collaboration-offers {
   --offer-gutter: var(--space-20, 2rem);
   --offer-header-height: 11.5rem;
-  --offer-open-header-height: 10.1rem;
   --accordion-content-travel: 3.2rem;
   display: block;
   width: 100%;
@@ -38,10 +37,6 @@
 
 .collaboration-offers .collaboration-offer-summary:focus-visible {
   outline-offset: -0.6rem;
-}
-
-.collaboration-offers .collaboration-offer[open]:not([data-accordion-closing]) > summary {
-  min-block-size: var(--offer-open-header-height);
 }
 
 .collaboration-offers .collaboration-offer-number.brxe-text-basic {
@@ -85,7 +80,6 @@
     --offer-gutter: 4.3rem;
     --offer-content-inset: max(var(--offer-gutter), calc((100% - var(--content-max-width)) / 2));
     --offer-header-height: 23.5rem;
-    --offer-open-header-height: 18.5rem;
     --accordion-content-travel: 7.2rem;
     padding-block-start: 3.1rem;
   }

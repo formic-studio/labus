@@ -75,10 +75,6 @@
     letter-spacing: normal;
   }
 
-  .about-work .collaboration-offers {
-    --offer-open-header-height: 22.8rem;
-  }
-
   .about-work .collaboration-offer-summary {
     align-items: start;
     padding-block: 2.7rem var(--space-16, 1.6rem);
