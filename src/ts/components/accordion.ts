@@ -18,7 +18,7 @@ interface PanelLayout {
 
 const disclosureEasing = 'cubic-bezier(0.32, 0, 0.2, 1)';
 const switchEasing = 'cubic-bezier(0.7, -0.4, 0.4, 1.4)';
-const mobileDuration = 240;
+const touchOpeningEasing = 'cubic-bezier(0.24, 0.8, 0.4, 1.2)';
 
 function measure({ details, summary, content }: Disclosure): PanelLayout {
   const summaryBox = summary.getBoundingClientRect();
@@ -69,6 +69,8 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     : undefined;
   const animations = new Map<Disclosure, Animation[]>();
   let active = items.find(({ details }) => details.open);
+  let queued: Disclosure | undefined;
+  let frame: number | undefined;
 
   function cancel(item: Disclosure): void {
     const motion = animations.get(item);
@@ -94,6 +96,7 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
   function prepare(item: Disclosure, expanded: boolean): void {
     item.details.open = true;
     item.details.toggleAttribute('data-accordion-closing', !expanded);
+    item.details.toggleAttribute('data-accordion-mobile-animating', mobile?.matches ?? false);
     item.panel.inert = !expanded;
     item.panel.setAttribute('data-accordion-animating', '');
   }
@@ -110,32 +113,6 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     };
     layout.addEventListener('finish', finish, { once: true, signal });
     layout.addEventListener('cancel', finish, { once: true, signal });
-  }
-
-  function animateMobile(affected: Disclosure[], next: Disclosure | undefined): void {
-    const starts = affected.map((item) => ({
-      item,
-      from: item.details.getBoundingClientRect().height,
-    }));
-    for (const item of affected) settle(item, item === next);
-    const rows = starts.map(({ item, from }) => ({
-      item,
-      from,
-      to: item.details.getBoundingClientRect().height,
-    }));
-
-    for (const { item, from, to } of rows) {
-      if (Math.abs(to - from) < 0.5) continue;
-
-      const expanded = item === next;
-      prepare(item, expanded);
-      item.details.setAttribute('data-accordion-mobile-animating', '');
-      const layout = item.details.animate(
-        [{ height: `${from.toFixed(2)}px` }, { height: `${to.toFixed(2)}px` }],
-        { duration: mobileDuration, easing: disclosureEasing, fill: 'both' },
-      );
-      track(item, layout, [layout], expanded);
-    }
   }
 
   function animate(
@@ -208,7 +185,7 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     track(item, layout, motion, expanded);
   }
 
-  function select(next: Disclosure | undefined): void {
+  function select(next: Disclosure | undefined, immediate = false): void {
     const previous = active;
     active = next;
     if (previous?.panel.contains(document.activeElement)) {
@@ -218,12 +195,8 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     const affected = items.filter(
       (item) => item === previous || item === next || animations.has(item),
     );
-    if (reducedMotion.matches) {
+    if (immediate || reducedMotion.matches) {
       for (const item of affected) settle(item, item === next);
-      return;
-    }
-    if (mobile?.matches) {
-      animateMobile(affected, next);
       return;
     }
 
@@ -257,12 +230,26 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
           ? translateY(before.copyTop + travel - after.copyTop)
           : offset;
       const duration = switching ? 400 : after.open ? 468 : 360;
-      const easing = switching ? switchEasing : disclosureEasing;
+      const easing = switching
+        ? switchEasing
+        : after.open && mobile?.matches
+          ? touchOpeningEasing
+          : disclosureEasing;
       animate(item, before, after, { duration, easing, fill: 'both' }, { start, end, exchange });
     }
   }
 
+  function cancelFrame(): void {
+    if (frame === undefined) return;
+    window.cancelAnimationFrame(frame);
+    frame = undefined;
+  }
+
   function finishAnimations(): void {
+    if (frame !== undefined) {
+      cancelFrame();
+      if (queued !== active) select(queued, true);
+    }
     for (const item of animations.keys()) settle(item, item === active);
   }
 
@@ -276,7 +263,20 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
       if (!item) return;
 
       event.preventDefault();
-      select(item === active ? undefined : item);
+      const selected = frame === undefined ? active : queued;
+      const next = item === selected ? undefined : item;
+      if (!mobile?.matches || reducedMotion.matches) {
+        cancelFrame();
+        select(next);
+        return;
+      }
+
+      // Apply the last selection before paint, with one set of layout measurements per frame.
+      queued = next;
+      frame ??= window.requestAnimationFrame(() => {
+        frame = undefined;
+        if (queued !== active) select(queued);
+      });
     },
     { signal },
   );
@@ -305,6 +305,7 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
   }
 
   return () => {
+    cancelFrame();
     for (const item of items) {
       settle(item, item === active);
       if (item.name !== null) item.details.setAttribute('name', item.name);
