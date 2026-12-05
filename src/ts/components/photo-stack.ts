@@ -1,243 +1,155 @@
-const CARD_DURATION_MS = 540;
-const CARD_STAGGER_MS = 300;
-const BACK_ANGLE = 5.49;
 const PINNED = 'data-photo-stack-pinned';
-const poseProperties = [
-  '--photo-stack-shift',
-  '--photo-stack-offset',
-  '--photo-stack-rotation',
-  '--photo-stack-layer',
-];
+const OPACITY = '--photo-stack-opacity';
+const TOP_LAYER = 'data-photo-stack-next';
 
-function setPose(
-  card: HTMLElement,
-  shift: number,
-  depth: number,
-  angle: number,
-  layer: number,
-): void {
-  card.style.setProperty('--photo-stack-shift', shift.toFixed(3));
-  card.style.setProperty('--photo-stack-offset', `${(-5.8 * depth).toFixed(2)}%`);
-  card.style.setProperty('--photo-stack-rotation', `${angle.toFixed(2)}deg`);
-  card.style.setProperty('--photo-stack-layer', String(layer));
+function clamp(value: number): number {
+  return Math.max(0, Math.min(1, value));
 }
 
-function clearPose(card: HTMLElement): void {
-  for (const property of poseProperties) card.style.removeProperty(property);
-}
-
-function mountShuffle(
-  stack: HTMLElement,
-  track: HTMLElement,
-  photos: HTMLElement[],
-  signal: AbortSignal,
-): () => void {
-  const fallbackTabIndex = stack.getAttribute('tabindex');
-  const steps = photos.length - 1;
-  let stepSize = 0;
-  let pinTop = 0;
-  let frame: number | undefined;
-  let lastPosition: number | undefined;
-  let paintedCards: HTMLElement[] = [];
-
-  function reset(): void {
-    if (frame !== undefined) window.cancelAnimationFrame(frame);
-    frame = undefined;
-    stepSize = 0;
-    lastPosition = undefined;
-    track.removeAttribute(PINNED);
-    track.style.removeProperty('--photo-stack-track-height');
-    stack.style.removeProperty('--photo-stack-pin-top');
-    if (fallbackTabIndex !== null) stack.setAttribute('tabindex', fallbackTabIndex);
-    for (const card of paintedCards) clearPose(card);
-    paintedCards = [];
-  }
-
-  function paint(): void {
-    frame = undefined;
-    if (!stepSize) return;
-
-    const position = Math.max(
-      0,
-      Math.min(steps, (pinTop - track.getBoundingClientRect().top) / stepSize),
-    );
-    if (position === lastPosition) return;
-    lastPosition = position;
-
-    const index = Math.floor(position);
-    const current = photos[index];
-    const next = photos[index + 1];
-    if (!current) return;
-    for (const card of paintedCards) {
-      if (card !== current && card !== next) clearPose(card);
-    }
-
-    // Let each photograph rest at the front between shuffles.
-    const progress = Math.max(0, Math.min(1, (position - index - 0.18) / 0.64));
-    const eased = progress * progress * (3 - 2 * progress);
-    const sweep = Math.sin(eased * Math.PI) * (index % 2 === 0 ? -1 : 1);
-    setPose(current, sweep, eased, BACK_ANGLE * eased + 11 * sweep, eased < 0.5 ? 4 : 0);
-    paintedCards = [current];
-
-    if (next) {
-      setPose(next, -sweep * 0.13, 1 - eased, BACK_ANGLE * (1 - eased), eased < 0.5 ? 1 : 4);
-      paintedCards.push(next);
-    }
-  }
-
-  function schedule(): void {
-    if (stepSize) frame ??= window.requestAnimationFrame(paint);
-  }
-
-  function measure(): void {
-    const viewport = document.documentElement.clientHeight;
-    const height = stack.offsetHeight;
-    pinTop = Math.round(Math.max(60, (viewport - height) / 2));
-
-    if (height <= 0 || pinTop + height + 16 > viewport) {
-      reset();
-      return;
-    }
-
-    stepSize = Math.round(Math.max(250, Math.min(480, viewport * 0.5)));
-    track.style.setProperty('--photo-stack-track-height', `${String(height + steps * stepSize)}px`);
-    stack.style.setProperty('--photo-stack-pin-top', `${String(pinTop)}px`);
-    stack.removeAttribute('tabindex');
-    track.setAttribute(PINNED, '');
-    schedule();
-  }
-
-  const resizeObserver =
-    typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : undefined;
-  resizeObserver?.observe(stack, { box: 'border-box' });
-  window.addEventListener('resize', measure, { signal });
-  window.addEventListener('scroll', schedule, { passive: true, signal });
-  measure();
-
-  return () => {
-    resizeObserver?.disconnect();
-    window.removeEventListener('resize', measure);
-    window.removeEventListener('scroll', schedule);
-    reset();
-  };
+function clearCard(card: HTMLElement): void {
+  card.style.removeProperty(OPACITY);
+  card.removeAttribute(TOP_LAYER);
 }
 
 export function mount(element: Element, signal: AbortSignal): (() => void) | undefined {
-  if (
-    !(element instanceof HTMLElement) ||
-    typeof IntersectionObserver !== 'function' ||
-    typeof element.animate !== 'function'
-  ) {
-    return;
-  }
+  if (!(element instanceof HTMLElement)) return;
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const cards = Array.from(
-    element.querySelectorAll<HTMLElement>(':scope > [data-photo-stack-card]'),
+  const section = element.closest<HTMLElement>('[data-photo-stack-scene]');
+  const stage = section?.querySelector<HTMLElement>(':scope > [data-photo-stack-stage]');
+  if (!section || !stage?.contains(element)) return;
+  const scene = section;
+  const pinnedStage = stage;
+
+  const photos = Array.from(
+    element.querySelectorAll<HTMLImageElement>(':scope > img[data-photo-stack-card]'),
   );
-  if (reducedMotion.matches || cards.length === 0) return;
+  const first = photos.find((photo) => photo.dataset.photoStackCard === 'front') ?? photos[0];
+  const second = photos.find((photo) => photo !== first);
+  if (!first || !second) return;
 
-  const track = element.parentElement;
-  const photos = cards.filter((card) => card.matches('img') || card.querySelector('img'));
-  const front = photos.find((card) => card.dataset.photoStackCard === 'front') ?? photos.at(-1);
-  const stopShuffle =
-    track?.hasAttribute('data-photo-stack-track') && front && photos.length > 1
-      ? mountShuffle(element, track, [front, ...photos.filter((photo) => photo !== front)], signal)
-      : undefined;
+  const cards = [first, ...photos.filter((photo) => photo !== first)] as const;
+  const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  if (typeof motion.addEventListener !== 'function') return;
+  const tabIndex = element.getAttribute('tabindex');
+  const backing = second.cloneNode() as HTMLImageElement;
+  backing.className = 'photo-stack-card photo-stack-backing';
+  backing.removeAttribute('id');
+  backing.removeAttribute('data-photo-stack-card');
+  backing.alt = '';
+  backing.setAttribute('aria-hidden', 'true');
 
-  const pendingAttribute = 'data-photo-stack-waiting';
-  let animations: Animation[] = [];
-  let observer: IntersectionObserver | undefined;
-  let revealMargin: string | undefined;
-  const resizeObserver =
-    typeof ResizeObserver === 'function' ? new ResizeObserver(observe) : undefined;
+  let distance = 0;
+  let previousPosition: number | undefined;
+  let frame: number | undefined;
+  let focusFrame: number | undefined;
+  let current: HTMLElement | undefined;
+  let next: HTMLElement | undefined;
 
-  function stopObserving(): void {
-    observer?.disconnect();
-    observer = undefined;
-    resizeObserver?.disconnect();
-    window.removeEventListener('resize', observe);
+  function paint(): void {
+    frame = undefined;
+    if (!distance) return;
+
+    const position = clamp(-scene.getBoundingClientRect().top / distance) * cards.length;
+    if (position === previousPosition) return;
+    previousPosition = position;
+
+    const index = Math.min(Math.floor(position), cards.length - 1);
+    const active = cards[index];
+    const incoming = cards[index + 1];
+
+    if (current && current !== active) clearCard(current);
+    if (next && next !== incoming) clearCard(next);
+    if (active && current !== active) active.style.setProperty(OPACITY, '1');
+
+    // Keep each image fully visible before letting the next image fade over it.
+    if (incoming) {
+      const progress = clamp((position - index - 0.62) / 0.38);
+      const opacity = progress * progress * (3 - 2 * progress);
+      incoming.style.setProperty(OPACITY, opacity.toFixed(3));
+      incoming.setAttribute(TOP_LAYER, '');
+    }
+
+    current = active;
+    next = incoming;
   }
 
-  function play(): void {
-    stopObserving();
-    animations = cards.map((card, index) =>
-      card.animate(
-        [
-          { opacity: 0, transform: 'translateY(16%) scale(0.92)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        {
-          delay: index * CARD_STAGGER_MS,
-          duration: CARD_DURATION_MS,
-          easing: 'cubic-bezier(0.25, 0, 0.25, 1)',
-          fill: 'backwards',
-        },
-      ),
-    );
-    element.removeAttribute(pendingAttribute);
+  function schedule(): void {
+    if (distance) frame ??= window.requestAnimationFrame(paint);
   }
 
-  function observe(): void {
-    if (!element.hasAttribute(pendingAttribute)) return;
-    if (track?.hasAttribute('data-photo-stack-track') && !track.hasAttribute(PINNED)) {
-      finish();
+  function measure(): void {
+    if (!scene.hasAttribute(PINNED)) return;
+    distance = Number.parseFloat(getComputedStyle(scene, '::after').height) || 0;
+    if (!distance) {
+      clear();
+      return;
+    }
+    previousPosition = undefined;
+    schedule();
+  }
+
+  function clear(): void {
+    if (frame !== undefined) window.cancelAnimationFrame(frame);
+    if (focusFrame !== undefined) window.cancelAnimationFrame(focusFrame);
+    frame = undefined;
+    focusFrame = undefined;
+    distance = 0;
+    previousPosition = undefined;
+    scene.removeAttribute(PINNED);
+    scene.style.removeProperty('--photo-stack-steps');
+    if (tabIndex !== null) element.setAttribute('tabindex', tabIndex);
+    backing.remove();
+    if (current) clearCard(current);
+    if (next) clearCard(next);
+    current = undefined;
+    next = undefined;
+  }
+
+  function syncMotion(): void {
+    if (!motion.matches) {
+      clear();
       return;
     }
 
-    const { height } = element.getBoundingClientRect();
-    const viewportHeight = document.documentElement.clientHeight;
-    if (height <= 0 || viewportHeight <= 0) return;
-
-    // Jeśli stos się mieści, zostaw miejsce na wejście kart od dołu.
-    const spareHeight = viewportHeight - height;
-    const bottomInset = Math.floor(Math.min(height * 0.12, Math.max(0, spareHeight / 2)));
-    // W niskim oknie czekamy na dół stosu i co najmniej 90% wypełnienia ekranu.
-    const topMargin = spareHeight < 0 ? Math.ceil(height - viewportHeight * 0.9) : 0;
-    const rootMargin = `${String(topMargin)}px 0px ${String(-bottomInset)}px`;
-    if (rootMargin === revealMargin) return;
-
-    revealMargin = rootMargin;
-    observer?.disconnect();
-    observer = new IntersectionObserver(
-      (entries, source) => {
-        const entry = entries.at(-1);
-        if (source === observer && entry?.isIntersecting && entry.intersectionRatio === 1) {
-          play();
-        }
-      },
-      { rootMargin, threshold: 1 },
-    );
-    observer.observe(element);
+    element.append(backing);
+    element.removeAttribute('tabindex');
+    scene.style.setProperty('--photo-stack-steps', String(cards.length));
+    scene.setAttribute(PINNED, '');
+    current = cards[0];
+    current.style.setProperty(OPACITY, '1');
+    measure();
   }
 
-  function finish(): void {
-    stopObserving();
-    element.removeAttribute(pendingAttribute);
-    for (const animation of animations) animation.cancel();
-    animations = [];
+  function showFocusedLink(event: FocusEvent): void {
+    if (!distance || !(event.target instanceof HTMLElement)) return;
+    const target = event.target;
+    if (focusFrame !== undefined) window.cancelAnimationFrame(focusFrame);
+
+    focusFrame = window.requestAnimationFrame(() => {
+      focusFrame = undefined;
+      if (target !== document.activeElement) return;
+
+      const { top, bottom, height } = target.getBoundingClientRect();
+      const viewport = document.documentElement.clientHeight;
+      if (top >= 0 && top < viewport && (bottom <= viewport || height >= viewport)) return;
+
+      const pinEnd = scene.getBoundingClientRect().top + window.scrollY + distance;
+      const offsetInStage = top - pinnedStage.getBoundingClientRect().top;
+      const inset = Math.max(12, Math.min(96, (viewport - height) / 2));
+      window.scrollTo({ top: pinEnd + offsetInStage - inset, behavior: 'instant' });
+    });
   }
 
-  reducedMotion.addEventListener(
-    'change',
-    (event) => {
-      if (event.matches) {
-        finish();
-        stopShuffle?.();
-      }
-    },
-    { signal },
-  );
-
-  if (!track?.hasAttribute('data-photo-stack-track') || track.hasAttribute(PINNED)) {
-    element.setAttribute(pendingAttribute, '');
-    resizeObserver?.observe(element);
-    window.addEventListener('resize', observe, { signal });
-    observe();
-  }
+  const size = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : undefined;
+  size?.observe(stage);
+  motion.addEventListener('change', syncMotion, { signal });
+  stage.addEventListener('focusin', showFocusedLink, { signal });
+  window.addEventListener('resize', measure, { signal });
+  window.addEventListener('scroll', schedule, { passive: true, signal });
+  syncMotion();
 
   return () => {
-    finish();
-    stopShuffle?.();
+    size?.disconnect();
+    clear();
   };
 }
