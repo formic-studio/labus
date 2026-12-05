@@ -165,13 +165,14 @@
 }
 
 .site-header .site-header-nav a {
+  --header-pill-radius: 99rem;
   display: grid;
   width: 100%;
   min-height: 44px;
   place-items: center;
   padding: 0.35em 0.6em;
   border: 0;
-  border-radius: 99rem;
+  border-radius: var(--header-pill-radius);
   background: var(--color-espresso, #110a05);
   color: var(--color-cream, #fcf6e8);
   font-family: 'Mona Sans', sans-serif;
@@ -183,13 +184,29 @@
   overflow-wrap: anywhere;
 }
 
-.site-header .site-header-nav a:not([data-directional-fill]):is(:hover, :focus-visible) {
+.site-header
+  .site-header-nav
+  a:is([aria-current='page'], :hover:not([data-directional-fill]), :focus-visible) {
   background: var(--color-lime, #f2ff26);
   color: var(--color-espresso, #110a05);
 }
 
+.site-header .site-header-nav a[aria-current='page'] {
+  cursor: default;
+}
+
+.site-header .site-header-nav a[data-directional-fill]:not(:focus-visible) {
+  /* Clip both fills at the same edge to avoid dark antialiasing beneath the overlay. */
+  border-radius: 0;
+  clip-path: inset(0 round var(--header-pill-radius));
+}
+
 .site-header .site-header-nav a:focus-visible {
   outline-offset: -3px;
+}
+
+.site-header .site-header-nav a:focus-visible .directional-fill-overlay {
+  visibility: hidden;
 }
 
 :where(body, .intro-pillars, .longevity, .design-approach, .site-footer-callout) {
@@ -336,5 +353,12 @@
 
   .site-header .site-header-nav a {
     border: 1px solid LinkText;
+  }
+
+  .site-header .site-header-nav a[aria-current='page'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
   }
 }

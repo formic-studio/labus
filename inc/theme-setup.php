@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/achievements.php';
 require_once __DIR__ . '/appearances.php';
+require_once __DIR__ . '/site-header.php';
 
 /**
  * Rejestruje miejsce na tłumaczenia motywu.
