@@ -38,8 +38,8 @@
   color: var(--color-espresso, #110a05);
 }
 
-.site-header :is(.site-header-logo, .site-header-toggle):not([data-header-ink]) {
-  filter: drop-shadow(0 0 1px var(--color-espresso, #110a05));
+.site-header :is(.site-header-logo, .site-header-toggle):focus:not(:focus-visible) {
+  outline: none;
 }
 
 .site-header .site-header-logo {
@@ -170,7 +170,7 @@
   min-height: 44px;
   place-items: center;
   padding: 0.35em 0.6em;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: 99rem;
   background: var(--color-espresso, #110a05);
   color: var(--color-cream, #fcf6e8);
@@ -184,7 +184,6 @@
 }
 
 .site-header .site-header-nav a:not([data-directional-fill]):is(:hover, :focus-visible) {
-  border-color: var(--color-espresso, #110a05);
   background: var(--color-lime, #f2ff26);
   color: var(--color-espresso, #110a05);
 }
@@ -336,6 +335,6 @@
   }
 
   .site-header .site-header-nav a {
-    border-color: LinkText;
+    border: 1px solid LinkText;
   }
 }
