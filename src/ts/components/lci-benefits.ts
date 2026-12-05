@@ -1,3 +1,5 @@
+import { bindPolishWords } from '../core/polish-typography';
+
 interface BenefitReveal {
   row: HTMLDetailsElement;
   label: HTMLElement;
@@ -82,7 +84,8 @@ export function mount(section: Element, signal: AbortSignal): (() => void) | und
     typed.setAttribute('data-benefits-typed', '');
     label.append(typed);
 
-    const item = { row, label, typed, letters: Array.from(text), start: 0, visible: 0 };
+    const letters = Array.from(label.matches(':lang(pl)') ? bindPolishWords(text) : text);
+    const item = { row, label, typed, letters, start: 0, visible: 0 };
     items.set(row, item);
     label.setAttribute('data-benefits-typing', '');
     row.dataset.benefitsReveal = 'pending';

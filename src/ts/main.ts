@@ -4,6 +4,11 @@ import { createComponentRegistry, type ComponentDefinition } from './core/compon
 
 const components = [
   {
+    name: 'polish-typography',
+    selector: 'body:lang(pl)',
+    load: () => import('./components/polish-typography'),
+  },
+  {
     name: 'smooth-scroll',
     selector: '#brx-content',
     load: () => import('./components/smooth-scroll'),

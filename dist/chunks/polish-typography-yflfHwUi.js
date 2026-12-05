@@ -1,0 +1,1 @@
+var e=/(?<![\p{L}\p{M}\p{N}_/@-])[aiouwz][ \t\n\r\f\u00a0]+(?=[\p{Ps}\p{Pi}"'„“]*[\p{L}\p{N}])/giu;function t(t){return t.replace(e,e=>`${e.charAt(0)} `)}export{e as n,t};
