@@ -60,6 +60,17 @@
   overflow: clip;
 }
 
+.collaboration-offers [data-accordion-mobile-animating] {
+  overflow: hidden;
+  overflow: clip;
+}
+
+@media (width < 992px), (pointer: coarse) {
+  .collaboration-offers[data-accordion-mobile] .collaboration-offer-summary {
+    touch-action: manipulation;
+  }
+}
+
 .collaboration-offers .collaboration-offer-content.brxe-block {
   display: block;
   width: 100%;

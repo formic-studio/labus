@@ -18,6 +18,7 @@ interface PanelLayout {
 
 const disclosureEasing = 'cubic-bezier(0.32, 0, 0.2, 1)';
 const switchEasing = 'cubic-bezier(0.7, -0.4, 0.4, 1.4)';
+const mobileDuration = 240;
 
 function measure({ details, summary, content }: Disclosure): PanelLayout {
   const summaryBox = summary.getBoundingClientRect();
@@ -41,6 +42,8 @@ function translateY(value: number): string {
 
 export function mount(element: Element, signal: AbortSignal): (() => void) | undefined {
   if (typeof HTMLElement.prototype.animate !== 'function') return;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (typeof reducedMotion.addEventListener !== 'function') return;
 
   const items: Disclosure[] = [];
   for (const details of element.querySelectorAll<HTMLDetailsElement>(
@@ -61,19 +64,23 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
   }
   if (items.length === 0) return;
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const mobile = element.hasAttribute('data-accordion-mobile')
+    ? window.matchMedia('(width < 992px), (pointer: coarse)')
+    : undefined;
   const animations = new Map<Disclosure, Animation[]>();
   let active = items.find(({ details }) => details.open);
 
   function cancel(item: Disclosure): void {
-    for (const animation of animations.get(item) ?? []) animation.cancel();
+    const motion = animations.get(item);
     animations.delete(item);
+    for (const animation of motion ?? []) animation.cancel();
   }
 
   function settle(item: Disclosure, expanded: boolean): void {
     cancel(item);
     item.details.open = expanded;
     item.details.removeAttribute('data-accordion-closing');
+    item.details.removeAttribute('data-accordion-mobile-animating');
     item.panel.removeAttribute('data-accordion-animating');
     item.panel.inert = false;
   }
@@ -84,6 +91,53 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     settle(item, item === active);
   }
 
+  function prepare(item: Disclosure, expanded: boolean): void {
+    item.details.open = true;
+    item.details.toggleAttribute('data-accordion-closing', !expanded);
+    item.panel.inert = !expanded;
+    item.panel.setAttribute('data-accordion-animating', '');
+  }
+
+  function track(
+    item: Disclosure,
+    layout: Animation,
+    motion: Animation[],
+    expanded: boolean,
+  ): void {
+    animations.set(item, motion);
+    const finish = () => {
+      if (animations.get(item) === motion) settle(item, expanded);
+    };
+    layout.addEventListener('finish', finish, { once: true, signal });
+    layout.addEventListener('cancel', finish, { once: true, signal });
+  }
+
+  function animateMobile(affected: Disclosure[], next: Disclosure | undefined): void {
+    const starts = affected.map((item) => ({
+      item,
+      from: item.details.getBoundingClientRect().height,
+    }));
+    for (const item of affected) settle(item, item === next);
+    const rows = starts.map(({ item, from }) => ({
+      item,
+      from,
+      to: item.details.getBoundingClientRect().height,
+    }));
+
+    for (const { item, from, to } of rows) {
+      if (Math.abs(to - from) < 0.5) continue;
+
+      const expanded = item === next;
+      prepare(item, expanded);
+      item.details.setAttribute('data-accordion-mobile-animating', '');
+      const layout = item.details.animate(
+        [{ height: `${from.toFixed(2)}px` }, { height: `${to.toFixed(2)}px` }],
+        { duration: mobileDuration, easing: disclosureEasing, fill: 'both' },
+      );
+      track(item, layout, [layout], expanded);
+    }
+  }
+
   function animate(
     item: Disclosure,
     before: PanelLayout,
@@ -91,12 +145,9 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     layoutTiming: { duration: number; easing: string; fill: 'both' },
     copyMotion: { start: string; end: string; exchange: boolean },
   ): void {
-    const { details, panel, summary, content } = item;
+    const { details, summary, content } = item;
     const expanded = after.open;
-    details.open = true;
-    details.toggleAttribute('data-accordion-closing', !expanded);
-    panel.inert = !expanded;
-    panel.setAttribute('data-accordion-animating', '');
+    prepare(item, expanded);
     // Animuj cały wiersz. Wysokość samego panelu zatrzymałaby się na zerze podczas zamachu.
     const layout = details.animate(
       [
@@ -154,14 +205,7 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
       }
     }
 
-    animations.set(item, motion);
-    layout.addEventListener(
-      'finish',
-      () => {
-        if (animations.get(item) === motion) settle(item, expanded);
-      },
-      { once: true, signal },
-    );
+    track(item, layout, motion, expanded);
   }
 
   function select(next: Disclosure | undefined): void {
@@ -176,6 +220,10 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     );
     if (reducedMotion.matches) {
       for (const item of affected) settle(item, item === next);
+      return;
+    }
+    if (mobile?.matches) {
+      animateMobile(affected, next);
       return;
     }
 
@@ -214,6 +262,10 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     }
   }
 
+  function finishAnimations(): void {
+    for (const item of animations.keys()) settle(item, item === active);
+  }
+
   element.addEventListener(
     'click',
     (event) => {
@@ -232,12 +284,25 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
   reducedMotion.addEventListener(
     'change',
     (event) => {
-      if (event.matches) {
-        for (const item of items) settle(item, item === active);
-      }
+      if (event.matches) finishAnimations();
     },
     { signal },
   );
+
+  if (mobile) {
+    let width = document.documentElement.clientWidth;
+    mobile.addEventListener('change', finishAnimations, { signal });
+    window.addEventListener(
+      'resize',
+      () => {
+        const nextWidth = document.documentElement.clientWidth;
+        if (nextWidth === width) return;
+        width = nextWidth;
+        if (mobile.matches) finishAnimations();
+      },
+      { signal },
+    );
+  }
 
   return () => {
     for (const item of items) {
