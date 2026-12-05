@@ -97,8 +97,12 @@
     inset: 8.88% auto auto 12.92%;
     z-index: var(--photo-stack-layer, -1);
     opacity: var(--photo-stack-opacity, 0);
-    translate: calc(var(--photo-stack-shift, 0) * 131%) var(--photo-stack-offset, 0%);
-    rotate: var(--photo-stack-rotation, 0deg);
+    translate: calc(var(--photo-stack-shift, 0) * var(--photo-stack-travel, 131%))
+      var(--photo-stack-offset, 0%);
+    rotate: calc(
+      var(--photo-stack-rotation, 0deg) - var(--photo-stack-shift, 0) *
+        var(--photo-stack-tilt-adjustment, 0deg)
+    );
   }
 
   .about-appearances[data-photo-stack-pinned] .photo-stack-card--orange {
@@ -108,6 +112,17 @@
     background: var(--color-orange, #ff7340);
     opacity: 1;
     rotate: -8.85deg;
+  }
+
+  @media (min-width: 1920px) {
+    .about-appearances[data-photo-stack-pinned] .photo-stack {
+      --photo-stack-travel: 111%;
+      --photo-stack-tilt-adjustment: 4deg;
+    }
+
+    .about-appearances[data-photo-stack-pinned] img.photo-stack-card {
+      will-change: transform;
+    }
   }
 }
 
