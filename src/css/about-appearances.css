@@ -69,7 +69,7 @@
 
   .about-appearances[data-photo-stack-pinned]::after {
     display: block;
-    block-size: calc(var(--photo-stack-steps) * clamp(16rem, 33svh, 28rem));
+    block-size: calc(var(--photo-stack-steps) * clamp(20rem, 41svh, 35rem));
     content: '';
   }
 
@@ -82,7 +82,6 @@
   }
 
   .about-appearances[data-photo-stack-pinned] .photo-stack {
-    --photo-stack-sweep: 36%;
     display: block;
     width: min(
       100%,
@@ -98,15 +97,14 @@
     inset: 8.88% auto auto 12.92%;
     z-index: var(--photo-stack-layer, -1);
     opacity: var(--photo-stack-opacity, 0);
-    translate: calc(var(--photo-stack-shift, 0) * var(--photo-stack-sweep))
-      var(--photo-stack-offset, 0%);
+    translate: calc(var(--photo-stack-shift, 0) * 138%) var(--photo-stack-offset, 0%);
     rotate: var(--photo-stack-rotation, 0deg);
   }
 
   .about-appearances[data-photo-stack-pinned] .photo-stack-card--orange {
     display: block;
     inset: 3.88% auto auto 9.43%;
-    z-index: 1;
+    z-index: 2;
     background: var(--color-orange, #ff7340);
     opacity: 1;
     rotate: -8.85deg;
@@ -194,10 +192,6 @@
 
   .about-appearances .photo-stack {
     --photo-stack-max-width: 46.2rem;
-  }
-
-  .about-appearances[data-photo-stack-pinned] .photo-stack {
-    --photo-stack-sweep: 52%;
   }
 
   .about-appearances .photo-stack-card {

@@ -1,7 +1,9 @@
 const PINNED = 'data-photo-stack-pinned';
 const BACK_OFFSET = -5.8;
 const BACK_ROTATION = 5.49;
-const HANDOFF = 0.55;
+const EXIT_END = 0.46;
+const LAYER_CHANGE = 0.51;
+const RETURN_START = 0.56;
 
 interface CardPose {
   layer: number;
@@ -81,14 +83,14 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     if (!active) return;
 
     const incoming = cards[index + 1];
-    const progress = incoming ? clamp((position - index - 0.34) / 0.56) : 0;
+    const progress = incoming ? clamp((position - index - 0.18) / 0.76) : 0;
     if (index === previousIndex && progress === previousProgress) return;
     previousIndex = index;
     previousProgress = progress;
 
     const rear = cards[index - 1] ?? backing;
-    const lift = ease(progress / HANDOFF);
-    const tuck = ease((progress - HANDOFF) / (1 - HANDOFF));
+    const lift = ease(progress / EXIT_END);
+    const tuck = ease((progress - RETURN_START) / (1 - RETURN_START));
     const sweep = lift - tuck;
 
     for (const card of paintedCards) {
@@ -98,18 +100,18 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     }
 
     setPose(rear, { layer: 0, opacity: 1 - tuck, offset: BACK_OFFSET, rotation: BACK_ROTATION });
-    // At the widest point of the sweep, tuck the outgoing photo behind the new front photo.
+    // Change layers while the photo is fully clear of the stack, before it starts to return.
     setPose(active, {
-      layer: progress < HANDOFF ? 3 : 0,
+      layer: progress < LAYER_CHANGE ? 4 : 1,
       opacity: 1,
       shift: -sweep,
-      offset: BACK_OFFSET * tuck - 2.4 * sweep,
-      rotation: BACK_ROTATION * tuck - 13 * sweep,
+      offset: BACK_OFFSET * tuck - 3.2 * sweep,
+      rotation: BACK_ROTATION * tuck - 10 * sweep,
     });
     paintedCards = [rear, active];
 
     if (incoming) {
-      setPose(incoming, { layer: 2, opacity: ease(progress / 0.28) });
+      setPose(incoming, { layer: 3, opacity: 1 });
       paintedCards.push(incoming);
     }
   }
@@ -154,7 +156,7 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     element.removeAttribute('tabindex');
     scene.style.setProperty('--photo-stack-steps', String(cards.length));
     scene.setAttribute(PINNED, '');
-    setPose(cards[0], { layer: 3, opacity: 1 });
+    setPose(cards[0], { layer: 4, opacity: 1 });
     setPose(backing, { layer: 0, opacity: 1, offset: BACK_OFFSET, rotation: BACK_ROTATION });
     paintedCards = [cards[0], backing];
     measure();
