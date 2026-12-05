@@ -22,7 +22,6 @@ function mountPhotoReveal(
     }
 
     observer.disconnect();
-    trigger.remove();
     frame.dataset.photoReveal = 'playing';
   }
 
@@ -40,19 +39,18 @@ function mountPhotoReveal(
     delete frame.dataset.photoReveal;
   }
 
+  function finishAnimation(event: AnimationEvent): void {
+    if (event.animationName === 'photo-reveal-image') finish();
+  }
+
   frame.dataset.photoReveal = 'pending';
   frame.append(trigger);
   observer.observe(trigger);
 
   image.addEventListener('load', reveal, { signal });
   image.addEventListener('error', finish, { signal });
-  frame.addEventListener(
-    'animationend',
-    (event) => {
-      if (event.target === frame && event.animationName === 'photo-reveal') finish();
-    },
-    { signal },
-  );
+  image.addEventListener('animationend', finishAnimation, { signal });
+  image.addEventListener('animationcancel', finishAnimation, { signal });
   reducedMotion.addEventListener(
     'change',
     (event) => {

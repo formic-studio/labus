@@ -8,45 +8,60 @@
 
 @media (prefers-reduced-motion: no-preference) {
   [data-photo-reveal] {
-    --photo-reveal-duration: 900ms;
-    background: var(--photo-reveal-color, var(--color-sky, #98c2e5));
-  }
-
-  [data-photo-reveal='pending'] {
-    clip-path: circle(0.75rem at center);
+    --photo-reveal-duration: 2s;
+    isolation: isolate;
+    overflow: clip;
   }
 
   [data-photo-reveal='pending'] img {
     opacity: 0;
   }
 
-  [data-photo-reveal='playing'] {
-    animation: photo-reveal var(--photo-reveal-duration) cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  [data-photo-reveal='playing'] > .photo-reveal-trigger {
+    z-index: -1;
+    width: calc(100% * 74.213 / 650);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--photo-reveal-color, var(--color-sky, #98c2e5));
+    translate: -50% -50%;
+    transform-origin: 50% 50%;
+    animation: photo-reveal-dot var(--photo-reveal-duration) linear both;
   }
 
   [data-photo-reveal='playing'] img {
-    animation: photo-reveal-image var(--photo-reveal-duration) ease-out both;
+    animation: photo-reveal-image var(--photo-reveal-duration) linear both;
   }
 }
 
-@keyframes photo-reveal {
-  0%,
-  12% {
-    clip-path: circle(0.75rem at center);
+@keyframes photo-reveal-dot {
+  0% {
+    scale: 0;
+    animation-timing-function: cubic-bezier(0.626, 0, 0.29, 1.266);
   }
 
+  28.504% {
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.713, -0.361, 0.288, 1);
+  }
+
+  64.262%,
   100% {
-    clip-path: circle(72% at center);
+    scale: 10.89 10.889995;
   }
 }
 
 @keyframes photo-reveal-image {
-  0%,
-  18% {
+  0% {
     opacity: 0;
   }
 
-  74%,
+  50.737% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.604, 0, 0.716, 1);
+  }
+
+  57.809%,
   100% {
     opacity: 1;
   }
