@@ -6,7 +6,6 @@
   --pillars-sky: var(--color-sky, #98c2e5);
   --pillars-orange: var(--color-orange, #ff7340);
   --pillars-lime: var(--color-lime, #f2ff26);
-  --pillars-health-icon: url('../assets/lci/pillars/zdrowie.svg');
   display: block;
   width: 100%;
   padding-block: 7.5rem var(--pillars-padding-end);
@@ -75,7 +74,6 @@
 }
 
 .lci-pillars .lci-pillar {
-  --pillar-back-ink: var(--pillars-sky);
   --pillar-flip-hint: var(--pillars-orange);
   flex: none;
   width: min(31.5rem, calc(100cqi - 2 * var(--pillars-gutter)));
@@ -109,7 +107,7 @@
 
 .lci-pillars [data-pillar='zdrowie'] {
   --pillar-color: var(--pillars-sky);
-  --pillar-icon: var(--pillars-health-icon);
+  --pillar-icon: url('../assets/lci/pillars/zdrowie.svg');
 }
 
 .lci-pillars [data-pillar='relacje'] {
@@ -121,11 +119,6 @@
 .lci-pillars [data-pillar='odpornosc'] {
   --pillar-color: var(--pillars-lime);
   --pillar-icon: url('../assets/lci/pillars/odpornosc.svg');
-}
-
-.lci-pillars [data-pillar='mikroklimat'],
-.lci-pillars [data-pillar='zdrowie'] {
-  --pillar-back-ink: #3e77a9;
 }
 
 .lci-pillar-hint {
@@ -222,19 +215,8 @@
   gap: var(--space-16, 1.6rem);
 }
 
-.lci-pillars .lci-pillar-back::before {
-  order: 1;
-  align-self: center;
-  width: min(11rem, 100%);
-  aspect-ratio: 1;
-  margin-block: auto;
-  background: var(--pillar-back-ink);
-  mask: var(--pillars-health-icon) center / contain no-repeat;
-  content: '';
-}
-
 .lci-pillars .lci-pillar-back .lci-pillar-info {
-  order: 2;
+  margin-block-start: auto;
 }
 
 .lci-pillars .lci-pillar-copy {
