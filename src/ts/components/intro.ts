@@ -2,6 +2,7 @@ import { scrollHorizontalWithArrowKeys } from '../core/horizontal-scroll';
 
 const scrambleAlphabet = 'abcdefghijklmnoprstuwxyz';
 const cardRotations = [-4, 6, -6, 4] as const;
+const textScrollDistance = 150;
 
 function clampProgress(value: number): number {
   return Math.max(0, Math.min(1, value));
@@ -63,6 +64,8 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
 
   let frame: number | undefined;
   let layoutDirty = true;
+  let textScrollStart = 0;
+  let textScrollRange = textScrollDistance;
   const measureStage = () => {
     const width = stage.clientWidth;
     const height = stage.clientHeight;
@@ -177,6 +180,16 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
         element.setAttribute('data-intro-motion', shouldPin ? 'pinned' : 'text');
       }
 
+      textScrollStart = 0;
+      textScrollRange = textScrollDistance;
+      if (mobile.matches && !reducedMotion.matches) {
+        // Finish the reveal with the headline still well inside the mobile viewport.
+        const phraseBottom =
+          phrase.getBoundingClientRect().bottom - root.getBoundingClientRect().top;
+        textScrollStart = Math.min(40, Math.max(0, phraseBottom * 0.06));
+        textScrollRange = Math.min(420, Math.max(1, phraseBottom * 0.56));
+      }
+
       geometry = shouldPin ? measureStage() : undefined;
       if (shouldPin && !geometry) element.setAttribute('data-intro-motion', 'text');
       if (wasPinned && !geometry) resetScene();
@@ -186,7 +199,9 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
 
     const distance = -element.getBoundingClientRect().top;
     const progress = geometry ? clampProgress(distance / geometry.range) : 0;
-    const textProgress = geometry ? clampProgress(progress / 0.18) : clampProgress(distance / 150);
+    const textProgress = clampProgress(
+      geometry ? progress / 0.18 : (distance - textScrollStart) / textScrollRange,
+    );
     const text = scrambleText(start, end, textProgress);
 
     if (visualPhrase.textContent !== text) visualPhrase.textContent = text;
