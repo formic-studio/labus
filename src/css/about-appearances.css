@@ -82,6 +82,7 @@
   }
 
   .about-appearances[data-photo-stack-pinned] .photo-stack {
+    --photo-stack-sweep: 36%;
     display: block;
     width: min(
       100%,
@@ -95,12 +96,11 @@
   .about-appearances[data-photo-stack-pinned] .photo-stack-card {
     position: absolute;
     inset: 8.88% auto auto 12.92%;
-    z-index: 2;
+    z-index: var(--photo-stack-layer, -1);
     opacity: var(--photo-stack-opacity, 0);
-  }
-
-  .about-appearances[data-photo-stack-pinned] .photo-stack-card[data-photo-stack-next] {
-    z-index: 3;
+    translate: calc(var(--photo-stack-shift, 0) * var(--photo-stack-sweep))
+      var(--photo-stack-offset, 0%);
+    rotate: var(--photo-stack-rotation, 0deg);
   }
 
   .about-appearances[data-photo-stack-pinned] .photo-stack-card--orange {
@@ -110,13 +110,6 @@
     background: var(--color-orange, #ff7340);
     opacity: 1;
     rotate: -8.85deg;
-  }
-
-  .about-appearances[data-photo-stack-pinned] .photo-stack-backing {
-    inset: 3.61% auto auto 12.96%;
-    z-index: 0;
-    opacity: 1;
-    rotate: 5.49deg;
   }
 }
 
@@ -201,6 +194,10 @@
 
   .about-appearances .photo-stack {
     --photo-stack-max-width: 46.2rem;
+  }
+
+  .about-appearances[data-photo-stack-pinned] .photo-stack {
+    --photo-stack-sweep: 52%;
   }
 
   .about-appearances .photo-stack-card {
