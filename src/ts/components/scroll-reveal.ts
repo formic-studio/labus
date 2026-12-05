@@ -1,5 +1,6 @@
-const DURATION_MS = 480;
-const STAGGER_MS = 140;
+const DURATION_MS = 640;
+const GAP_MS = 150;
+const SECTION_VISIBILITY = 0.7;
 const pendingAttribute = 'data-scroll-reveal-pending';
 
 export function mount(element: Element, signal: AbortSignal): (() => void) | undefined {
@@ -14,8 +15,10 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
 
   const pending = new Set<Element>();
   const animations = new Map<Element, Animation>();
+  const section = element.closest('[data-scroll-reveal-section]') ?? element;
+  let sectionObserver: IntersectionObserver | undefined;
+  let sectionThreshold: number | undefined;
   let nextStart = 0;
-  let lastEnd = 0;
 
   function show(item: Element): void {
     if (pending.delete(item)) {
@@ -41,11 +44,8 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
         show(item);
         if (!visible.delete(item)) continue;
 
-        const earliest =
-          item.getAttribute('data-scroll-reveal-item') === 'last' ? lastEnd : nextStart;
-        const start = Math.max(now, earliest);
-        nextStart = start + STAGGER_MS;
-        lastEnd = start + DURATION_MS;
+        const start = Math.max(now, nextStart);
+        nextStart = start + DURATION_MS + GAP_MS;
 
         const animation = item.animate(
           [
@@ -63,7 +63,7 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
         animation.addEventListener('finish', () => animations.delete(item), { once: true, signal });
       }
     },
-    { rootMargin: '0px 0px -24px 0px' },
+    { rootMargin: '0px 0px -80px 0px' },
   );
 
   for (const item of element.querySelectorAll(':scope > [data-scroll-reveal-item]')) {
@@ -72,7 +72,6 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
 
     pending.add(item);
     item.setAttribute(pendingAttribute, '');
-    observer.observe(item);
     item.addEventListener(
       'focusin',
       () => {
@@ -81,8 +80,48 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
       { once: true, signal },
     );
   }
+  if (!pending.size) return;
+
+  const sizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(wait) : undefined;
+
+  function stopWaiting(): void {
+    sectionObserver?.disconnect();
+    sectionObserver = undefined;
+    sizeObserver?.disconnect();
+    window.removeEventListener('resize', wait);
+  }
+
+  function wait(): void {
+    const height = section.getBoundingClientRect().height;
+    const viewport = document.documentElement.clientHeight;
+    if (height <= 0 || viewport <= 0) return;
+
+    // Measure against the viewport when the section is taller than the screen.
+    const threshold = (Math.min(height, viewport) / height) * SECTION_VISIBILITY;
+    if (threshold === sectionThreshold) return;
+
+    sectionThreshold = threshold;
+    sectionObserver?.disconnect();
+    sectionObserver = new IntersectionObserver(
+      ([entry], source) => {
+        if (
+          source !== sectionObserver ||
+          !entry?.isIntersecting ||
+          entry.intersectionRatio < threshold
+        ) {
+          return;
+        }
+
+        stopWaiting();
+        for (const item of pending) observer.observe(item);
+      },
+      { threshold },
+    );
+    sectionObserver.observe(section);
+  }
 
   function clear(): void {
+    stopWaiting();
     observer.disconnect();
     for (const item of pending) show(item);
     for (const item of animations.keys()) show(item);
@@ -95,5 +134,9 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     },
     { signal },
   );
+
+  sizeObserver?.observe(section);
+  window.addEventListener('resize', wait, { signal });
+  wait();
   return clear;
 }

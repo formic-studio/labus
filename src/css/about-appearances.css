@@ -5,6 +5,7 @@
   background: var(--color-cream, #fcf6e8);
   color: var(--color-espresso, #110a05);
   scroll-margin-block-start: 10rem;
+  overflow-x: clip;
 }
 
 .about-appearances .about-appearances-layout {
@@ -17,22 +18,34 @@
   margin-inline: auto;
 }
 
+.about-appearances [data-photo-stack-track] {
+  display: grid;
+  align-self: stretch;
+  align-items: start;
+  min-width: 0;
+}
+
 .about-appearances .photo-stack {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-16, 1.6rem);
   justify-self: center;
   width: min(100%, 35.25rem);
   aspect-ratio: 462 / 653;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
 }
 
 .about-appearances .photo-stack-card {
-  position: absolute;
   display: block;
+  flex: none;
   width: 81.13%;
   aspect-ratio: 375 / 595;
   margin: 0;
   overflow: clip;
   border-radius: 1.9rem;
-  rotate: var(--photo-stack-angle, 0deg);
+  scroll-snap-align: start;
 }
 
 .about-appearances img.photo-stack-card {
@@ -40,22 +53,46 @@
   object-fit: cover;
 }
 
-.about-appearances .photo-stack-card--back {
-  inset: 3.61% auto auto 12.96%;
-  --photo-stack-angle: 5.49deg;
-}
-
 .about-appearances .photo-stack-card--orange {
-  inset: 3.88% auto auto 9.43%;
-  background: var(--color-orange, #ff7340);
-  --photo-stack-angle: -8.85deg;
+  display: none;
 }
 
 .about-appearances .photo-stack-card--front {
-  inset: 8.88% auto auto 12.92%;
+  order: -1;
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .about-appearances [data-photo-stack-track][data-photo-stack-pinned] {
+    min-block-size: var(--photo-stack-track-height);
+  }
+
+  .about-appearances [data-photo-stack-pinned] > .photo-stack {
+    --photo-stack-sweep: 25%;
+    position: sticky;
+    inset-block-start: var(--photo-stack-pin-top);
+    display: block;
+    overflow: visible;
+    isolation: isolate;
+  }
+
+  .about-appearances [data-photo-stack-pinned] .photo-stack-card {
+    position: absolute;
+    inset: 8.88% auto auto 12.92%;
+    z-index: var(--photo-stack-layer, 0);
+    translate: calc(var(--photo-stack-shift, 0) * var(--photo-stack-sweep))
+      var(--photo-stack-offset, -5.8%);
+    rotate: var(--photo-stack-rotation, 5.49deg);
+  }
+
+  .about-appearances [data-photo-stack-pinned] .photo-stack-card--orange {
+    display: block;
+    inset: 3.88% auto auto 9.43%;
+    z-index: 2;
+    background: var(--color-orange, #ff7340);
+    translate: none;
+    rotate: -8.85deg;
+  }
+
   [data-photo-stack-waiting] [data-photo-stack-card] {
     opacity: 0;
   }
@@ -142,6 +179,10 @@
 
   .about-appearances .photo-stack {
     width: min(100%, 46.2rem);
+  }
+
+  .about-appearances [data-photo-stack-pinned] > .photo-stack {
+    --photo-stack-sweep: 43%;
   }
 
   .about-appearances .photo-stack-card {
