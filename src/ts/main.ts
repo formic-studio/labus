@@ -29,6 +29,11 @@ const components = [
     load: () => import('./components/photo-stack'),
   },
   {
+    name: 'scroll-reveal',
+    selector: '[data-component="scroll-reveal"]',
+    load: () => import('./components/scroll-reveal'),
+  },
+  {
     name: 'lci-diagram',
     selector: '[data-component="lci-diagram"]',
     load: () => import('./components/lci-diagram'),

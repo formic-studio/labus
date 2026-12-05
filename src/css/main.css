@@ -39,3 +39,10 @@
   display: list-item;
   cursor: pointer;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-scroll-reveal-pending]:not(:focus-within) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
