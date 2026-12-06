@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: 'dist',
       emptyOutDir: true,
+      manifest: 'manifest.json',
       sourcemap: development,
       minify: !development,
       cssMinify: !development,
@@ -17,10 +18,9 @@ export default defineConfig(({ mode }) => {
       rolldownOptions: {
         input: { main: fileURLToPath(new URL('./src/ts/main.ts', import.meta.url)) },
         output: {
-          entryFileNames: 'main.js',
+          entryFileNames: '[name]-[hash].js',
           chunkFileNames: 'chunks/[name]-[hash].js',
-          assetFileNames: ({ names }) =>
-            names.includes('main.css') ? 'main.css' : 'assets/[name]-[hash][extname]',
+          assetFileNames: 'assets/[name]-[hash][extname]',
         },
       },
     },

@@ -46,7 +46,6 @@ Motyw potomny Bricks dla projektu Labus, przygotowany przez Formic Studio. WordP
 ├── functions.php                 # Bootstrap PHP
 ├── inc/
 │   ├── assets.php                 # Enqueue i wykrywanie trybu Bricks
-│   ├── helpers.php                # Wersjonowanie istniejących assetów
 │   └── theme-setup.php            # Text domain labus
 ├── src/
 │   ├── css/
@@ -61,8 +60,9 @@ Motyw potomny Bricks dla projektu Labus, przygotowany przez Formic Studio. WordP
 │       │   └── motion-preference.ts
 │       └── types/bricks.d.ts
 ├── dist/
-│   ├── main.css
-│   ├── main.js
+│   ├── manifest.json              # Ścieżki plików wygenerowanych przez Vite
+│   ├── main-*.js
+│   ├── assets/main-*.css
 │   └── chunks/                   # Moduły opcjonalne z hashem w nazwie
 ├── .github/workflows/quality.yml
 ├── vite.config.ts
@@ -119,13 +119,13 @@ Ciężką bibliotekę importuj w module komponentu, który jej potrzebuje. Staty
 3. Zatrzymaj watch i uruchom `npm run check`, a następnie `npm run build`.
 4. Zacommituj źródła, ewentualne zmiany w lockfile i **cały bieżący `dist/`**, razem z usunięciami poprzednich chunków. Wysyłaj zmiany produkcyjne na `main` po przejściu kontroli.
 
-WordPress ładuje `dist/main.css` i `dist/main.js`, dodając czas modyfikacji pliku (`filemtime`) do adresu. Główny JS jest modułem ES. Vite wylicza adresy chunków względem plików w `dist/`, dzięki czemu działają również w WordPressie zainstalowanym w podkatalogu. GitHub Actions instaluje zależności poleceniem `npm ci`, uruchamia kontrole, przebudowuje projekt i sprawdza, czy build zmienił, usunął lub dodał pliki w `dist/`.
+WordPress odczytuje z `dist/manifest.json` adresy głównego modułu ES i jego arkusza stylów. Vite nadaje im nazwy z hashem zawartości i wylicza adresy chunków względem plików w `dist/`, dzięki czemu działają również w WordPressie zainstalowanym w podkatalogu. GitHub Actions instaluje zależności poleceniem `npm ci`, uruchamia kontrole, przebudowuje projekt i sprawdza, czy build zmienił, usunął lub dodał pliki w `dist/`.
 
 ### Gdy `dist/` jest nieaktualny
 
 1. Zatrzymaj watch. Użyj Node z `.nvmrc`, uruchom `npm ci` i `npm run build`.
 2. Sprawdź `git status --short --untracked-files=all -- dist/`. Dodaj cały katalog przez `git add -A -- dist/`, w tym nowe pliki i usunięcia.
-3. Jeśli problem występuje dopiero po wdrożeniu, sprawdź commit na `main` i stan aktualizacji WP Pusher. W zakładce Network sprawdź odpowiedzi dla `main.js`, `main.css` i leniwego chunka. Przy starych adresach lub błędach 404 odśwież cache strony i CDN. Sprawdź wtyczkę optymalizacyjną, jeśli zmienia tag `type="module"`, ścieżki lub łączy skrypty.
+3. Jeśli problem występuje dopiero po wdrożeniu, sprawdź commit na `main` i stan aktualizacji WP Pusher. W zakładce Network sprawdź odpowiedzi dla głównego skryptu, arkusza i leniwego chunka. Przy starych adresach lub błędach 404 odśwież cache strony i CDN. Sprawdź wtyczkę optymalizacyjną, jeśli zmienia tag `type="module"`, ścieżki lub łączy skrypty.
 
 ## Wdrożenie GitHub → WP Pusher
 
