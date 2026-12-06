@@ -90,9 +90,16 @@ const components = [
   },
 ] satisfies readonly ComponentDefinition[];
 
+const frontendStarted = Symbol.for('labus.frontendStarted');
+const pageDocument = document as Document & { [frontendStarted]?: boolean };
+
 function start(): void {
+  // Versioned and unversioned script URLs can run as separate modules in the same document.
+  if (pageDocument[frontendStarted]) return;
+
   const lifecycle = new AbortController();
   const registry = createComponentRegistry(document, components);
+  pageDocument[frontendStarted] = true;
 
   onBricksNodesAdded(document, registry.scan, lifecycle.signal);
   window.addEventListener(
@@ -102,6 +109,7 @@ function start(): void {
       if (!event.persisted) {
         lifecycle.abort();
         registry.dispose();
+        pageDocument[frontendStarted] = false;
       }
     },
     { signal: lifecycle.signal },
