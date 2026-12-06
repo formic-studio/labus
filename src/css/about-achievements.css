@@ -67,8 +67,25 @@
   content: '';
 }
 
-.achievements-group[open] > .achievements-group-toggle::after {
+.achievements-group[open]:not([data-achievement-group-closing])
+  > .achievements-group-toggle::after {
   rotate: 0deg;
+}
+
+[data-achievement-group-animating] {
+  overflow: clip;
+}
+
+@media (width < 992px) {
+  .achievements-group-toggle {
+    touch-action: manipulation;
+  }
+}
+
+@media (width < 992px) and (prefers-reduced-motion: no-preference) {
+  .achievements-group-toggle::after {
+    transition: rotate 260ms ease-out;
+  }
 }
 
 .achievements-group .achievements-group-heading {

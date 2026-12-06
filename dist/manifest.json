@@ -70,7 +70,7 @@
     "isDynamicEntry": true
   },
   "src/ts/components/achievements.ts": {
-    "file": "chunks/achievements-COlqozIy.js",
+    "file": "chunks/achievements-ENiXtLwo.js",
     "name": "achievements",
     "src": "src/ts/components/achievements.ts",
     "isDynamicEntry": true
@@ -184,7 +184,7 @@
     ]
   },
   "src/ts/main.ts": {
-    "file": "main-D-TpNwgl.js",
+    "file": "main-BzmUL25F.js",
     "name": "main",
     "src": "src/ts/main.ts",
     "isEntry": true,
@@ -208,7 +208,7 @@
       "src/ts/components/example-disclosure.ts"
     ],
     "css": [
-      "assets/main-dDjnVuDU.css"
+      "assets/main-YGY9hMjn.css"
     ],
     "assets": [
       "assets/nauka-BhM8QwP2.svg",
