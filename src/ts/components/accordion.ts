@@ -67,6 +67,7 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
   const mobile = element.hasAttribute('data-accordion-mobile')
     ? window.matchMedia('(width < 992px), (pointer: coarse)')
     : undefined;
+  const compactAbout = element.closest('.about-work') && window.matchMedia('(width < 992px)');
   const animations = new Map<Disclosure, Animation[]>();
   let active = items.find(({ details }) => details.open);
   let queued: Disclosure | undefined;
@@ -164,7 +165,7 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
           ),
         );
       } else {
-        const delay = expanded && !before.open ? 60 : 0;
+        const delay = expanded && !before.open && !compactAbout?.matches ? 60 : 0;
         motion.push(
           content.animate(
             [
@@ -174,7 +175,7 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
             {
               delay,
               duration: expanded ? layoutTiming.duration - delay : 240,
-              easing: disclosureEasing,
+              easing: expanded && compactAbout?.matches ? 'ease-out' : disclosureEasing,
               fill: 'both',
             },
           ),
@@ -207,8 +208,9 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     const outgoing = frames.find(({ item }) => item === previous);
     const incoming = frames.find(({ item }) => item === next);
     const switching = Boolean(outgoing && incoming);
+    const responsiveOpening = compactAbout?.matches;
     let travel = 0;
-    if (outgoing && incoming) {
+    if (outgoing && incoming && !responsiveOpening) {
       const direction = items.indexOf(incoming.item) > items.indexOf(outgoing.item) ? 1 : -1;
       // Sąsiednie opisy pokonują tę samą drogę w widoku, niezależnie od zmiany wysokości wierszy.
       const distance = Math.abs(incoming.after.copyTop - outgoing.before.copyTop);
@@ -217,7 +219,7 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     }
 
     for (const { item, before, after } of frames) {
-      const exchange = switching && (item === previous || item === next);
+      const exchange = !responsiveOpening && switching && (item === previous || item === next);
       const offset = '0 calc(-1 * var(--accordion-content-travel, 4rem))';
       const start = before.open
         ? before.translate
@@ -229,12 +231,13 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
         : exchange
           ? translateY(before.copyTop + travel - after.copyTop)
           : offset;
-      const duration = switching ? 400 : after.open ? 468 : 360;
-      const easing = switching
-        ? switchEasing
-        : after.open && mobile?.matches
-          ? touchOpeningEasing
-          : disclosureEasing;
+      const duration = responsiveOpening ? 360 : switching ? 400 : after.open ? 468 : 360;
+      const easing =
+        switching && !responsiveOpening
+          ? switchEasing
+          : (after.open || switching) && mobile?.matches
+            ? touchOpeningEasing
+            : disclosureEasing;
       animate(item, before, after, { duration, easing, fill: 'both' }, { start, end, exchange });
     }
   }

@@ -1,4 +1,3 @@
-import { onBricksNodesAdded } from '../core/bricks-events';
 import { noBreakSpace, shortPolishWord } from '../core/polish-typography';
 
 const excluded =
@@ -91,11 +90,11 @@ export function mount(element: Element, signal: AbortSignal): undefined {
   if (!(element instanceof HTMLElement)) return;
 
   normalizeText(element);
-  onBricksNodesAdded(
-    element.ownerDocument,
+  element.ownerDocument.addEventListener(
+    'bricks/ajax/nodes_added',
     () => {
       normalizeText(element);
     },
-    signal,
+    { signal },
   );
 }

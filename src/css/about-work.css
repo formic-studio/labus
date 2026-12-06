@@ -57,6 +57,12 @@
   overflow-wrap: anywhere;
 }
 
+@media (width < 992px) {
+  .about-work [data-accordion-animating] {
+    overflow: clip;
+  }
+}
+
 @media (width < 20em) {
   .about-work .collaboration-offer-summary {
     grid-template-columns: minmax(0, 1fr);
