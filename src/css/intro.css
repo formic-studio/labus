@@ -98,6 +98,14 @@
   white-space: nowrap;
 }
 
+/* A cached script may still append a second animated copy during a deployment. */
+[data-intro-motion]
+  .intro-phrase
+  > span[aria-hidden='true']:not([data-intro-phrase-part])
+  ~ span[aria-hidden='true']:not([data-intro-phrase-part]) {
+  display: none;
+}
+
 [data-component='intro'] .intro-pillars {
   padding: var(--space-56, 5.6rem) var(--space-20, 2rem) var(--space-72, 7.2rem);
   background: var(--intro-paper);
