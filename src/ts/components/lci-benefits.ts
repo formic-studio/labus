@@ -11,7 +11,7 @@ interface BenefitReveal {
 
 const letterInterval = 25;
 const typingDelay = 115;
-const rowStagger = 70;
+const rowPause = 180;
 
 export function mount(section: Element, signal: AbortSignal): (() => void) | undefined {
   const staticView = window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
@@ -23,6 +23,7 @@ export function mount(section: Element, signal: AbortSignal): (() => void) | und
   const items = new Map<Element, BenefitReveal>();
   const running = new Set<BenefitReveal>();
   let frame: number | undefined;
+  let nextStart = 0;
 
   function finish(item: BenefitReveal, skipMotion: boolean): void {
     running.delete(item);
@@ -53,8 +54,8 @@ export function mount(section: Element, signal: AbortSignal): (() => void) | und
 
   const observer = new IntersectionObserver(
     (entries) => {
-      let delay = 0;
-      // Animate newly visible rows in document order, also when several enter at once.
+      const now = performance.now();
+      // Keep the pause even when scrolling brings rows into view in separate batches.
       for (const item of items.values()) {
         if (item.row.dataset.benefitsReveal !== 'pending') continue;
         if (!entries.some(({ target, isIntersecting }) => target === item.row && isIntersecting)) {
@@ -62,9 +63,10 @@ export function mount(section: Element, signal: AbortSignal): (() => void) | und
         }
 
         observer.unobserve(item.row);
-        item.start = performance.now() + delay;
+        item.start = Math.max(now, nextStart);
+        const typingDuration = typingDelay + (item.letters.length - 1) * letterInterval;
+        nextStart = item.start + typingDuration + rowPause;
         running.add(item);
-        delay += rowStagger;
       }
 
       if (running.size) frame ??= window.requestAnimationFrame(update);

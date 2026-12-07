@@ -97,7 +97,7 @@
     ]
   },
   "src/ts/components/lci-benefits.ts": {
-    "file": "chunks/lci-benefits-DzPlIXCA.js",
+    "file": "chunks/lci-benefits-CNZAswEh.js",
     "name": "lci-benefits",
     "src": "src/ts/components/lci-benefits.ts",
     "isDynamicEntry": true,
@@ -184,7 +184,7 @@
     ]
   },
   "src/ts/main.ts": {
-    "file": "main-BzmUL25F.js",
+    "file": "main-RrCyfsGp.js",
     "name": "main",
     "src": "src/ts/main.ts",
     "isEntry": true,
