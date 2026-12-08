@@ -142,7 +142,7 @@
     "isDynamicEntry": true
   },
   "src/ts/components/photo-stack.ts": {
-    "file": "chunks/photo-stack-Cjc0BWhi.js",
+    "file": "chunks/photo-stack-28y1YoM3.js",
     "name": "photo-stack",
     "src": "src/ts/components/photo-stack.ts",
     "isDynamicEntry": true
@@ -184,7 +184,7 @@
     ]
   },
   "src/ts/main.ts": {
-    "file": "main-RrCyfsGp.js",
+    "file": "main-BytR_GfD.js",
     "name": "main",
     "src": "src/ts/main.ts",
     "isEntry": true,
@@ -208,7 +208,7 @@
       "src/ts/components/example-disclosure.ts"
     ],
     "css": [
-      "assets/main-YGY9hMjn.css"
+      "assets/main-BQRdZa-9.css"
     ],
     "assets": [
       "assets/nauka-BhM8QwP2.svg",
