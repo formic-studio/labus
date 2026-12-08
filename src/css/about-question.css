@@ -38,14 +38,11 @@
 
 .about-question-mark {
   --about-question-duration: 2.7s;
+  /* The movement ends at 34.607% of the original timeline. */
+  --about-question-delay: calc(
+    -0.34607 * var(--about-question-duration) * var(--about-question-progress, 0)
+  );
   display: none;
-}
-
-.about-question-mark-trigger {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  inline-size: 1px;
-  block-size: 1px;
 }
 
 .about-question-mark svg {
@@ -202,13 +199,14 @@
     transform-origin: center;
   }
 
-  [data-about-question-playing]
-    :is([data-question-part='vertical'], [data-question-part='horizontal']) {
-    animation: about-question-arm var(--about-question-duration) linear both;
+  .about-question-mark :is([data-question-part='vertical'], [data-question-part='horizontal']) {
+    animation: about-question-arm var(--about-question-duration) linear var(--about-question-delay)
+      both paused;
   }
 
-  [data-about-question-playing] [data-question-part='dot'] {
-    animation: about-question-dot var(--about-question-duration) linear both;
+  .about-question-mark [data-question-part='dot'] {
+    animation: about-question-dot var(--about-question-duration) linear var(--about-question-delay)
+      both paused;
   }
 }
 

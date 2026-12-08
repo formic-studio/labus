@@ -72,7 +72,7 @@
     "src": "src/assets/navigation/menu-mobile.svg"
   },
   "src/ts/components/about-question-mark.ts": {
-    "file": "chunks/about-question-mark-BhjkydQc.js",
+    "file": "chunks/about-question-mark-BzNqTcd_.js",
     "name": "about-question-mark",
     "src": "src/ts/components/about-question-mark.ts",
     "isDynamicEntry": true
@@ -204,7 +204,7 @@
     ]
   },
   "src/ts/main.ts": {
-    "file": "main-DGsEmH3A.js",
+    "file": "main-Cr21aoKE.js",
     "name": "main",
     "src": "src/ts/main.ts",
     "isEntry": true,
@@ -230,7 +230,7 @@
       "src/ts/components/example-disclosure.ts"
     ],
     "css": [
-      "assets/main-GqsZq5ju.css"
+      "assets/main-BH8oE6j9.css"
     ],
     "assets": [
       "assets/dot-sky-EjWwR2uu.png",

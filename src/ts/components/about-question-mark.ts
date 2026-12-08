@@ -1,7 +1,11 @@
 import desktopMark from '../../assets/about/question-corner-desktop.svg?raw';
 import mobileMarks from '../../assets/about/question-corners-mobile.svg?raw';
 
-function createMark(position: 'desktop' | 'top' | 'bottom', svg: string) {
+const START = 0.7;
+const END = 0.4;
+const PROGRESS = '--about-question-progress';
+
+function createMark(position: 'desktop' | 'top' | 'bottom', svg: string): HTMLElement {
   const mark = document.createElement('span');
   mark.className = 'about-question-mark';
   mark.dataset.aboutQuestionMark = position;
@@ -13,52 +17,46 @@ function createMark(position: 'desktop' | 'top' | 'bottom', svg: string) {
   )) {
     part.remove();
   }
-  const trigger = document.createElement('span');
-  trigger.className = 'about-question-mark-trigger';
-  mark.append(trigger);
-  return { mark, trigger };
+  return mark;
 }
 
-export function mount(element: Element, signal: AbortSignal): (() => void) | undefined {
-  if (typeof IntersectionObserver !== 'function') return;
-
+export function mount(element: Element, signal: AbortSignal): () => void {
   const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
   const marks = [
     createMark('desktop', desktopMark),
     createMark('top', mobileMarks),
     createMark('bottom', mobileMarks),
   ];
-  let observer: IntersectionObserver | undefined;
+  let frame: number | undefined;
 
-  function observeMarks(): void {
-    observer?.disconnect();
-    if (!motion.matches) return;
+  function paint(): void {
+    frame = undefined;
+    const viewport = document.documentElement.clientHeight;
+    if (!viewport) return;
 
-    // IntersectionObserver resolves percentage margins against the viewport width.
-    const bottomInset = Math.round(document.documentElement.clientHeight * 0.3);
-    observer = new IntersectionObserver(
-      (entries, source) => {
-        if (source !== observer || !motion.matches) return;
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.parentElement?.setAttribute('data-about-question-playing', '');
-          source.unobserve(entry.target);
-        }
-      },
-      { rootMargin: `0px 0px -${String(bottomInset)}px 0px` },
-    );
+    for (const mark of marks) {
+      const { top, height } = mark.getBoundingClientRect();
+      if (!height) continue;
 
-    for (const { mark, trigger } of marks) {
-      if (!mark.hasAttribute('data-about-question-playing')) observer.observe(trigger);
+      const center = (top + height / 2) / viewport;
+      const progress = Math.max(0, Math.min(1, (START - center) / (START - END)));
+      const value = progress.toFixed(4);
+      if (mark.style.getPropertyValue(PROGRESS) !== value) {
+        mark.style.setProperty(PROGRESS, value);
+      }
     }
   }
 
+  function schedule(): void {
+    if (motion.matches) frame ??= window.requestAnimationFrame(paint);
+  }
+
   function clear(): void {
-    observer?.disconnect();
-    observer = undefined;
+    if (frame !== undefined) window.cancelAnimationFrame(frame);
+    frame = undefined;
     element.removeAttribute('data-about-question-motion');
-    for (const { mark } of marks) {
-      mark.removeAttribute('data-about-question-playing');
+    for (const mark of marks) {
+      mark.style.removeProperty(PROGRESS);
       mark.remove();
     }
   }
@@ -69,13 +67,14 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
       return;
     }
 
-    element.append(...marks.map(({ mark }) => mark));
+    element.append(...marks);
     element.setAttribute('data-about-question-motion', '');
-    observeMarks();
+    paint();
   }
 
   motion.addEventListener('change', syncMotion, { signal });
-  window.addEventListener('resize', observeMarks, { signal });
+  window.addEventListener('scroll', schedule, { passive: true, signal });
+  window.addEventListener('resize', schedule, { signal });
   syncMotion();
   return clear;
 }
