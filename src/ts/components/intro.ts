@@ -100,11 +100,9 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
   let previousProgress: number | undefined;
 
   const sceneProperties = [
-    '--intro-scroll-progress',
     '--intro-paper-opacity',
     '--intro-photo-scale',
     '--intro-photo-clip',
-    '--intro-backdrop-progress',
     '--intro-copy-opacity',
     '--intro-titles-opacity',
     '--intro-deck-opacity',
@@ -118,7 +116,6 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     const reveal = clampProgress((progress - 0.72) / 0.28);
     const style = root.style;
 
-    style.setProperty('--intro-scroll-progress', String(progress));
     style.setProperty('--intro-paper-opacity', String(crop));
     style.setProperty('--intro-photo-scale', String(scale));
     const cropY = (scene.cropY * crop).toFixed(2);
@@ -128,7 +125,6 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
       '--intro-photo-clip',
       `inset(${cropY}px ${cropX}px round calc(${radiusScale} * var(--intro-card-radius)))`,
     );
-    style.setProperty('--intro-backdrop-progress', String(crop));
     style.setProperty('--intro-copy-opacity', String(clampProgress(1 - shrink * 2.5)));
     style.setProperty('--intro-titles-opacity', String(easeOut(shrink)));
     style.setProperty('--intro-deck-opacity', String(clampProgress(spread * 10)));

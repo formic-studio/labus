@@ -31,9 +31,4 @@
   [data-photo-parallax-active] > .photo-parallax-media > :is(img, picture) {
     border-radius: 0;
   }
-
-  [data-intro-motion='pinned'] .photo-parallax-media {
-    /* The opening frame stays still while the intro timeline scrolls. */
-    --photo-parallax-y: calc(var(--intro-scroll-progress, 0) * 7.5%);
-  }
 }
