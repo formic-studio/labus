@@ -64,7 +64,7 @@
     "src": "src/assets/navigation/menu-mobile.svg"
   },
   "src/ts/components/about-question-mark.ts": {
-    "file": "chunks/about-question-mark-DRBxbufS.js",
+    "file": "chunks/about-question-mark-BhjkydQc.js",
     "name": "about-question-mark",
     "src": "src/ts/components/about-question-mark.ts",
     "isDynamicEntry": true
@@ -196,7 +196,7 @@
     ]
   },
   "src/ts/main.ts": {
-    "file": "main-DaGNAmAa.js",
+    "file": "main-t3k15iIN.js",
     "name": "main",
     "src": "src/ts/main.ts",
     "isEntry": true,

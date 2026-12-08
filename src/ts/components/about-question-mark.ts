@@ -35,7 +35,7 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     if (!motion.matches) return;
 
     // IntersectionObserver resolves percentage margins against the viewport width.
-    const bottomInset = Math.round(document.documentElement.clientHeight * 0.7);
+    const bottomInset = Math.round(document.documentElement.clientHeight * 0.3);
     observer = new IntersectionObserver(
       (entries, source) => {
         if (source !== observer || !motion.matches) return;
