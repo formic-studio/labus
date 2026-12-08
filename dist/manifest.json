@@ -84,10 +84,13 @@
     "isDynamicEntry": true
   },
   "src/ts/components/achievements.ts": {
-    "file": "chunks/achievements-ENiXtLwo.js",
+    "file": "chunks/achievements-CmJmAIff.js",
     "name": "achievements",
     "src": "src/ts/components/achievements.ts",
-    "isDynamicEntry": true
+    "isDynamicEntry": true,
+    "imports": [
+      "src/ts/components/scroll-reveal.ts"
+    ]
   },
   "src/ts/components/directional-fill.ts": {
     "file": "chunks/directional-fill-BQZIIDPp.js",
@@ -177,7 +180,7 @@
     ]
   },
   "src/ts/components/scroll-reveal.ts": {
-    "file": "chunks/scroll-reveal-DR_MgcUp.js",
+    "file": "chunks/scroll-reveal-BlqOs_oF.js",
     "name": "scroll-reveal",
     "src": "src/ts/components/scroll-reveal.ts",
     "isDynamicEntry": true
@@ -204,7 +207,7 @@
     ]
   },
   "src/ts/main.ts": {
-    "file": "main-Cr21aoKE.js",
+    "file": "main-B7RrrNfa.js",
     "name": "main",
     "src": "src/ts/main.ts",
     "isEntry": true,

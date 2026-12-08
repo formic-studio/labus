@@ -1,3 +1,5 @@
+import { revealOnScroll } from './scroll-reveal';
+
 const entriesPerPage = 11;
 
 interface GroupTransition {
@@ -174,7 +176,17 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
   desktop.addEventListener('change', syncLayout, { signal });
   syncLayout();
 
+  const clearReveal = revealOnScroll(
+    groups.map(({ details }) => details),
+    [
+      { opacity: 0, translate: '0 2.4rem', filter: 'blur(5px)' },
+      { opacity: 1, translate: 'none', filter: 'blur(0px)' },
+    ],
+    signal,
+  );
+
   return () => {
+    clearReveal?.();
     finishGroups();
     restoreGroups();
     element.removeAttribute('data-achievements-desktop');
