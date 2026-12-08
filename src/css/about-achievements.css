@@ -41,12 +41,16 @@
   gap: var(--space-40, 4rem);
 }
 
+[data-achievements-stage] {
+  display: flow-root;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   [data-achievements-scroll] > .achievements-groups {
     position: relative;
   }
 
-  [data-achievements-pinned] > .achievements-groups {
+  [data-achievements-pinned] > :is([data-achievements-stage], .achievements-groups) {
     position: sticky;
     inset-block-start: var(--achievements-pin-top);
   }

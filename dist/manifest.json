@@ -84,7 +84,7 @@
     "isDynamicEntry": true
   },
   "src/ts/components/achievements.ts": {
-    "file": "chunks/achievements-D9yMMiQj.js",
+    "file": "chunks/achievements-nMteElIm.js",
     "name": "achievements",
     "src": "src/ts/components/achievements.ts",
     "isDynamicEntry": true
@@ -204,7 +204,7 @@
     ]
   },
   "src/ts/main.ts": {
-    "file": "main-CxUkzNCO.js",
+    "file": "main-U6e3rBhT.js",
     "name": "main",
     "src": "src/ts/main.ts",
     "isEntry": true,
@@ -230,7 +230,7 @@
       "src/ts/components/example-disclosure.ts"
     ],
     "css": [
-      "assets/main-CdGrimkt.css"
+      "assets/main-DCPSxmGB.css"
     ],
     "assets": [
       "assets/dot-sky-EjWwR2uu.png",
