@@ -1,3 +1,9 @@
+@property --offer-hover-space {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 .collaboration-offers {
   --offer-gutter: var(--space-20, 2rem);
   --offer-header-height: 11.5rem;
@@ -37,6 +43,37 @@
 
 .collaboration-offers .collaboration-offer-summary:focus-visible {
   outline-offset: -0.6rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .collaboration-offers .collaboration-offer:not([open]) {
+    --offer-hover-space: 0px;
+    padding-block-end: max(0px, var(--offer-hover-space));
+    transition: --offer-hover-space 400ms cubic-bezier(0.55, -0.503, 0.424, 1.501);
+  }
+
+  .collaboration-offers .collaboration-offer-summary {
+    position: relative;
+  }
+
+  .collaboration-offers .collaboration-offer-summary::after {
+    position: absolute;
+    inset: 100% 0 auto;
+    block-size: max(0px, var(--offer-hover-space));
+    content: '';
+  }
+
+  .collaboration-offers
+    .collaboration-offer:not([open]):has(> .collaboration-offer-summary:focus-visible) {
+    --offer-hover-space: 2.2rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .collaboration-offers
+      .collaboration-offer:not([open]):has(> .collaboration-offer-summary:hover) {
+      --offer-hover-space: 2.2rem;
+    }
+  }
 }
 
 .collaboration-offers .collaboration-offer-number.brxe-text-basic {

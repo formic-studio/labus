@@ -39,6 +39,11 @@ const components = [
     load: () => import('./components/photo-stack'),
   },
   {
+    name: 'about-question-mark',
+    selector: '[data-component="about-question-mark"]',
+    load: () => import('./components/about-question-mark'),
+  },
+  {
     name: 'scroll-reveal',
     selector: '[data-component="scroll-reveal"]',
     load: () => import('./components/scroll-reveal'),
