@@ -29,6 +29,11 @@ const components = [
     load: () => import('./components/photo-reveal'),
   },
   {
+    name: 'photo-parallax',
+    selector: '[data-photo-parallax]',
+    load: () => import('./components/photo-parallax'),
+  },
+  {
     name: 'photo-stack',
     selector: '[data-component="photo-stack"]',
     load: () => import('./components/photo-stack'),

@@ -100,6 +100,7 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
   let previousProgress: number | undefined;
 
   const sceneProperties = [
+    '--intro-scroll-progress',
     '--intro-paper-opacity',
     '--intro-photo-scale',
     '--intro-photo-clip',
@@ -117,6 +118,7 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     const reveal = clampProgress((progress - 0.72) / 0.28);
     const style = root.style;
 
+    style.setProperty('--intro-scroll-progress', String(progress));
     style.setProperty('--intro-paper-opacity', String(crop));
     style.setProperty('--intro-photo-scale', String(scale));
     const cropY = (scene.cropY * crop).toFixed(2);

@@ -88,7 +88,7 @@
     "isDynamicEntry": true
   },
   "src/ts/components/intro.ts": {
-    "file": "chunks/intro-BbTRbJu5.js",
+    "file": "chunks/intro-B2bAV4cx.js",
     "name": "intro",
     "src": "src/ts/components/intro.ts",
     "isDynamicEntry": true,
@@ -134,6 +134,12 @@
     "imports": [
       "_horizontal-scroll-7_tMY4i7.js"
     ]
+  },
+  "src/ts/components/photo-parallax.ts": {
+    "file": "chunks/photo-parallax-DzJCczjW.js",
+    "name": "photo-parallax",
+    "src": "src/ts/components/photo-parallax.ts",
+    "isDynamicEntry": true
   },
   "src/ts/components/photo-reveal.ts": {
     "file": "chunks/photo-reveal-BEzowLWM.js",
@@ -184,7 +190,7 @@
     ]
   },
   "src/ts/main.ts": {
-    "file": "main-BytR_GfD.js",
+    "file": "main-hHE2Rx38.js",
     "name": "main",
     "src": "src/ts/main.ts",
     "isEntry": true,
@@ -194,6 +200,7 @@
       "src/ts/components/intro.ts",
       "src/ts/components/logo-marquee.ts",
       "src/ts/components/photo-reveal.ts",
+      "src/ts/components/photo-parallax.ts",
       "src/ts/components/photo-stack.ts",
       "src/ts/components/scroll-reveal.ts",
       "src/ts/components/lci-diagram.ts",
@@ -208,7 +215,7 @@
       "src/ts/components/example-disclosure.ts"
     ],
     "css": [
-      "assets/main-BQRdZa-9.css"
+      "assets/main-Dxqf-DD8.css"
     ],
     "assets": [
       "assets/nauka-BhM8QwP2.svg",
