@@ -1,4 +1,4 @@
-import { revealOnScroll } from './scroll-reveal';
+import { mountAchievementReveal } from './achievement-reveal';
 
 const entriesPerPage = 11;
 
@@ -9,8 +9,11 @@ interface GroupTransition {
 }
 
 export function mount(element: Element, signal: AbortSignal): (() => void) | undefined {
+  if (!(element instanceof HTMLElement)) return;
+
+  const list = element.querySelector<HTMLElement>(':scope > .achievements-groups');
   const groups = Array.from(
-    element.querySelectorAll<HTMLDetailsElement>('[data-achievement-group]'),
+    list?.querySelectorAll<HTMLDetailsElement>(':scope > [data-achievement-group]') ?? [],
     (details) => ({
       details,
       entries: Array.from(details.querySelectorAll<HTMLElement>('[data-achievement-entry]')),
@@ -20,7 +23,7 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
   const previous = pagination?.querySelector<HTMLButtonElement>('[data-achievements-prev]');
   const next = pagination?.querySelector<HTMLButtonElement>('[data-achievements-next]');
   const status = pagination?.querySelector<HTMLElement>('[data-achievements-page]');
-  if (!groups.length || !pagination || !previous || !next || !status) return;
+  if (!list || !groups.length || !pagination || !previous || !next || !status) return;
 
   const desktop = window.matchMedia('(min-width: 992px)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -176,17 +179,18 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
   desktop.addEventListener('change', syncLayout, { signal });
   syncLayout();
 
-  const clearReveal = revealOnScroll(
+  const clearReveal = mountAchievementReveal(
+    element,
+    list,
     groups.map(({ details }) => details),
-    [
-      { opacity: 0, translate: '0 2.4rem', filter: 'blur(5px)' },
-      { opacity: 1, translate: 'none', filter: 'blur(0px)' },
-    ],
+    desktop,
+    reducedMotion,
+    pageCount === 1,
     signal,
   );
 
   return () => {
-    clearReveal?.();
+    clearReveal();
     finishGroups();
     restoreGroups();
     element.removeAttribute('data-achievements-desktop');

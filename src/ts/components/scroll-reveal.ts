@@ -3,23 +3,19 @@ const GAP_MS = 150;
 const SECTION_VISIBILITY = 0.7;
 const pendingAttribute = 'data-scroll-reveal-pending';
 
-export function revealOnScroll(
-  items: Iterable<Element>,
-  keyframes: Keyframe[],
-  signal: AbortSignal,
-  section?: Element,
-): (() => void) | undefined {
+export function mount(element: Element, signal: AbortSignal): (() => void) | undefined {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (
     reducedMotion.matches ||
     typeof IntersectionObserver !== 'function' ||
-    typeof Element.prototype.animate !== 'function'
+    typeof element.animate !== 'function'
   ) {
     return;
   }
 
   const pending = new Set<Element>();
   const animations = new Map<Element, Animation>();
+  const section = element.closest('[data-scroll-reveal-section]') ?? element;
   let sectionObserver: IntersectionObserver | undefined;
   let sectionThreshold: number | undefined;
   let nextStart = 0;
@@ -51,12 +47,18 @@ export function revealOnScroll(
         const start = Math.max(now, nextStart);
         nextStart = start + DURATION_MS + GAP_MS;
 
-        const animation = item.animate(keyframes, {
-          delay: start - now,
-          duration: DURATION_MS,
-          easing: 'cubic-bezier(0.25, 0, 0.25, 1)',
-          fill: 'backwards',
-        });
+        const animation = item.animate(
+          [
+            { opacity: 0, translate: '0 1.6rem' },
+            { opacity: 1, translate: 'none' },
+          ],
+          {
+            delay: start - now,
+            duration: DURATION_MS,
+            easing: 'cubic-bezier(0.25, 0, 0.25, 1)',
+            fill: 'backwards',
+          },
+        );
         animations.set(item, animation);
         animation.addEventListener('finish', () => animations.delete(item), { once: true, signal });
       }
@@ -64,7 +66,7 @@ export function revealOnScroll(
     { rootMargin: '0px 0px -80px 0px' },
   );
 
-  for (const item of items) {
+  for (const item of element.querySelectorAll(':scope > [data-scroll-reveal-item]')) {
     const { height, top } = item.getBoundingClientRect();
     if ((height > 0 && top < window.innerHeight) || item.matches(':focus-within')) continue;
 
@@ -80,8 +82,7 @@ export function revealOnScroll(
   }
   if (!pending.size) return;
 
-  const sizeObserver =
-    section && typeof ResizeObserver === 'function' ? new ResizeObserver(wait) : undefined;
+  const sizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(wait) : undefined;
 
   function stopWaiting(): void {
     sectionObserver?.disconnect();
@@ -91,8 +92,6 @@ export function revealOnScroll(
   }
 
   function wait(): void {
-    if (!section) return;
-
     const height = section.getBoundingClientRect().height;
     const viewport = document.documentElement.clientHeight;
     if (height <= 0 || viewport <= 0) return;
@@ -136,24 +135,8 @@ export function revealOnScroll(
     { signal },
   );
 
-  if (section) {
-    sizeObserver?.observe(section);
-    window.addEventListener('resize', wait, { signal });
-    wait();
-  } else {
-    for (const item of pending) observer.observe(item);
-  }
+  sizeObserver?.observe(section);
+  window.addEventListener('resize', wait, { signal });
+  wait();
   return clear;
-}
-
-export function mount(element: Element, signal: AbortSignal): (() => void) | undefined {
-  return revealOnScroll(
-    element.querySelectorAll(':scope > [data-scroll-reveal-item]'),
-    [
-      { opacity: 0, translate: '0 1.6rem' },
-      { opacity: 1, translate: 'none' },
-    ],
-    signal,
-    element.closest('[data-scroll-reveal-section]') ?? element,
-  );
 }

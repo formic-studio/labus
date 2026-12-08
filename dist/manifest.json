@@ -84,13 +84,10 @@
     "isDynamicEntry": true
   },
   "src/ts/components/achievements.ts": {
-    "file": "chunks/achievements-CmJmAIff.js",
+    "file": "chunks/achievements-D9yMMiQj.js",
     "name": "achievements",
     "src": "src/ts/components/achievements.ts",
-    "isDynamicEntry": true,
-    "imports": [
-      "src/ts/components/scroll-reveal.ts"
-    ]
+    "isDynamicEntry": true
   },
   "src/ts/components/directional-fill.ts": {
     "file": "chunks/directional-fill-BQZIIDPp.js",
@@ -180,7 +177,7 @@
     ]
   },
   "src/ts/components/scroll-reveal.ts": {
-    "file": "chunks/scroll-reveal-BlqOs_oF.js",
+    "file": "chunks/scroll-reveal-DR_MgcUp.js",
     "name": "scroll-reveal",
     "src": "src/ts/components/scroll-reveal.ts",
     "isDynamicEntry": true
@@ -207,7 +204,7 @@
     ]
   },
   "src/ts/main.ts": {
-    "file": "main-B7RrrNfa.js",
+    "file": "main-CxUkzNCO.js",
     "name": "main",
     "src": "src/ts/main.ts",
     "isEntry": true,
@@ -233,7 +230,7 @@
       "src/ts/components/example-disclosure.ts"
     ],
     "css": [
-      "assets/main-BH8oE6j9.css"
+      "assets/main-CdGrimkt.css"
     ],
     "assets": [
       "assets/dot-sky-EjWwR2uu.png",

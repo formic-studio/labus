@@ -41,6 +41,33 @@
   gap: var(--space-40, 4rem);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  [data-achievements-scroll] > .achievements-groups {
+    position: relative;
+  }
+
+  [data-achievements-pinned] > .achievements-groups {
+    position: sticky;
+    inset-block-start: var(--achievements-pin-top);
+  }
+
+  [data-achievements-pinned]::after {
+    display: block;
+    block-size: var(--achievements-pin-distance);
+    content: '';
+  }
+
+  [data-achievements-scroll] [data-achievement-reveal]:not(:focus-within) {
+    opacity: var(--achievement-reveal-progress);
+    filter: blur(calc(5px * (1 - var(--achievement-reveal-progress))));
+    translate: 0 calc(6rem * (1 - var(--achievement-reveal-progress)));
+  }
+
+  [data-achievements-scroll] [data-achievement-reveal='pending']:not(:focus-within) {
+    pointer-events: none;
+  }
+}
+
 .achievements-group-toggle {
   display: flex;
   align-items: center;
