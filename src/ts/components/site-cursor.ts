@@ -3,6 +3,7 @@ import pointerUrl from '../../assets/cursor/pointer.svg?no-inline';
 
 const targetAttribute = 'data-labus-pointer-target';
 const readyAttribute = 'data-labus-pointer-ready';
+const controls = ':any-link, button, summary, label, input[type="checkbox"]';
 const colorProperties = ['--labus-pointer-color', '--labus-pointer-halo-color'];
 
 export function mount(element: Element, signal: AbortSignal): (() => void) | undefined {
@@ -45,18 +46,23 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     if (hovered !== target) {
       target?.removeAttribute(targetAttribute);
       target = undefined;
+    }
 
-      const style = getComputedStyle(hovered);
-      const linkWithHiddenCursor = style.cursor === 'none' && hovered.closest(':any-link');
-      if (style.cursor !== 'pointer' && !linkWithHiddenCursor) {
-        marker.removeAttribute('data-visible');
-        return;
-      }
+    const style = getComputedStyle(hovered);
+    const brandedControl =
+      style.cursor === 'none' &&
+      style.getPropertyValue('--labus-control-cursor').trim() === 'none' &&
+      hovered.closest(controls);
+    if (style.cursor !== 'pointer' && !brandedControl && !hovered.hasAttribute(targetAttribute)) {
+      showNativeCursor();
+      return;
+    }
 
+    if (hovered !== target) {
       for (const color of colorProperties) {
         marker.style.setProperty(color, style.getPropertyValue(color));
       }
-      hovered.setAttribute(targetAttribute, '');
+      if (style.cursor === 'pointer') hovered.setAttribute(targetAttribute, '');
       target = hovered;
     }
 

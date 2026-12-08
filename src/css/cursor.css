@@ -1,6 +1,11 @@
 @media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
   :where(body.bricks-is-frontend) {
     --labus-cursor-image: url('../assets/cursor/dot-sky.png?no-inline');
+    --labus-control-cursor: var(
+      --labus-control-cursor-state,
+      var(--labus-cursor-image) 8 8,
+      default
+    );
     --labus-pointer-color: var(--color-sky, #98c2e5);
     --labus-pointer-halo-color: #c3daee;
     cursor:
@@ -13,29 +18,39 @@
       .intro-card[data-tone='dark'],
       .collaboration-offer--sky,
       .lci-pill:not(.lci-pill--cream),
-      .lci-pillar:is([data-pillar='mikroklimat'], [data-pillar='zdrowie']):not(
-          [data-pillars-drag-ready] *
-        )
+      .lci-pillar:is([data-pillar='mikroklimat'], [data-pillar='zdrowie'])
     ) {
     --labus-cursor-image: url('../assets/cursor/dot-orange.png?no-inline');
+    --labus-control-cursor: var(
+      --labus-control-cursor-state,
+      var(--labus-cursor-image) 8 8,
+      default
+    );
     --labus-pointer-color: var(--color-orange, #ff7340);
     --labus-pointer-halo-color: color-mix(in srgb, var(--color-orange, #ff7340) 60%, white);
-    cursor:
-      var(--labus-cursor-image) 8 8,
-      auto;
+
+    &:not(:where([data-pillars-drag-ready] .lci-pillar)) {
+      cursor:
+        var(--labus-cursor-image) 8 8,
+        auto;
+    }
   }
 
   :where(body.bricks-is-frontend) :where(:any-link, :any-link *) {
-    cursor: var(--labus-link-cursor, pointer);
+    cursor: var(--labus-control-cursor);
+  }
+
+  :where(body.bricks-is-frontend) button {
+    cursor: var(--labus-control-cursor);
   }
 
   :where(body.bricks-is-frontend)
     :where(a:any-link[target='_blank' i], a:any-link[target='_blank' i] *) {
-    cursor: var(--labus-link-cursor, var(--labus-cursor-image) 8 8, default) !important;
+    cursor: var(--labus-control-cursor) !important;
   }
 
   :where(body.bricks-is-frontend) :where(:disabled, [aria-disabled='true']) {
-    --labus-link-cursor: pointer;
+    --labus-control-cursor: pointer;
   }
 
   :where(body.bricks-is-frontend)
@@ -63,7 +78,7 @@
 
 @media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
   [data-labus-pointer-ready] {
-    --labus-link-cursor: none;
+    --labus-control-cursor-state: none;
   }
 
   [data-labus-pointer-target] {

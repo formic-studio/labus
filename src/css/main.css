@@ -39,7 +39,7 @@
 
 [data-component='example-disclosure'] > summary {
   display: list-item;
-  cursor: pointer;
+  cursor: var(--labus-control-cursor, pointer);
 }
 
 @media (prefers-reduced-motion: no-preference) {

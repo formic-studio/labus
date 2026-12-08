@@ -50,7 +50,7 @@
   width: 100%;
   padding-block-end: 2.1rem;
   padding-inline-end: var(--measure-rule-end);
-  cursor: pointer;
+  cursor: var(--labus-control-cursor, pointer);
   list-style: none;
 }
 

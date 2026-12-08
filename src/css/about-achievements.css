@@ -80,7 +80,7 @@
   min-height: max(24px, 2.4rem);
   padding-block: 0 0.8rem;
   border-block-end: 1px solid var(--color-orange, #ff7340);
-  cursor: pointer;
+  cursor: var(--labus-control-cursor, pointer);
   list-style: none;
 }
 
@@ -163,7 +163,7 @@ summary.achievement-label:focus-visible {
 }
 
 summary.achievement-label {
-  cursor: pointer;
+  cursor: var(--labus-control-cursor, pointer);
   -webkit-text-stroke-width: var(--row-text-stroke, 0px);
 }
 

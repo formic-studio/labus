@@ -57,7 +57,7 @@
   inset-inline-end: var(--header-end);
   width: var(--header-menu-width);
   height: calc(var(--header-menu-width) / (var(--header-menu-ratio)));
-  cursor: pointer;
+  cursor: var(--labus-control-cursor, pointer);
   list-style: none;
 }
 

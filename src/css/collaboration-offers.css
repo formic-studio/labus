@@ -33,7 +33,7 @@
   width: 100%;
   min-block-size: var(--offer-header-height);
   padding-inline: 2.2rem var(--offer-gutter);
-  cursor: pointer;
+  cursor: var(--labus-control-cursor, pointer);
   list-style: none;
 }
 

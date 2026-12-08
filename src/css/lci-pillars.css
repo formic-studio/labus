@@ -166,7 +166,7 @@
   display: grid;
   width: 100%;
   border-radius: inherit;
-  cursor: pointer;
+  cursor: var(--labus-control-cursor, pointer);
   list-style: none;
 }
 

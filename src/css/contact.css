@@ -221,7 +221,7 @@
   border-radius: 0;
   background: transparent;
   color: inherit;
-  cursor: pointer;
+  cursor: var(--labus-control-cursor, pointer);
 }
 
 .contact-form .options-wrapper input[type='checkbox']:checked {
@@ -238,7 +238,7 @@
 
 .contact-form .options-wrapper label {
   margin: 0;
-  cursor: pointer;
+  cursor: var(--labus-control-cursor, pointer);
   overflow-wrap: anywhere;
 }
 

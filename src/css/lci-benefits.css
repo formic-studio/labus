@@ -72,7 +72,7 @@
   column-gap: var(--benefits-label-gap);
   width: 100%;
   padding-block: 0.9rem;
-  cursor: pointer;
+  cursor: var(--labus-control-cursor, pointer);
   list-style: none;
   pointer-events: auto;
 }
