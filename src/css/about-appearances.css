@@ -103,10 +103,12 @@
   }
 
   .about-appearances .photo-stack-slot:nth-child(3n + 2 of .photo-stack-slot) .photo-stack-frame {
+    --photo-reveal-color: var(--color-sky, #98c2e5);
     rotate: 5deg;
   }
 
   .about-appearances .photo-stack-slot:nth-child(3n of .photo-stack-slot) .photo-stack-frame {
+    --photo-reveal-color: var(--color-lime, #f2ff26);
     rotate: -5deg;
   }
 

@@ -56,6 +56,7 @@
 }
 
 .about-hero .about-hero-photo {
+  --photo-reveal-color: var(--color-orange, #ff7340);
   grid-area: photo;
   position: relative;
   width: 100%;
