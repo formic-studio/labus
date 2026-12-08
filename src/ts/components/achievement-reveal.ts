@@ -1,3 +1,5 @@
+import { revealOnScroll } from './scroll-reveal';
+
 const start = 0.88;
 const end = 0.52;
 const progressProperty = '--achievement-reveal-progress';
@@ -63,6 +65,7 @@ export function mountAchievementReveal(
   let viewportHeight = 0;
   let inset = 0;
   let pinned = false;
+  let clearMobileReveal: (() => void) | undefined;
 
   function paint(): void {
     frame = undefined;
@@ -125,7 +128,7 @@ export function mountAchievementReveal(
   }
 
   function schedule(): void {
-    if (!reducedMotion.matches) frame ??= window.requestAnimationFrame(paint);
+    if (desktop.matches && !reducedMotion.matches) frame ??= window.requestAnimationFrame(paint);
   }
 
   const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : undefined;
@@ -146,8 +149,25 @@ export function mountAchievementReveal(
   }
 
   function syncMotion(): void {
-    if (reducedMotion.matches) {
-      clear();
+    clearMobileReveal?.();
+    clearMobileReveal = undefined;
+    if (reducedMotion.matches || !desktop.matches) clear();
+    if (reducedMotion.matches) return;
+
+    if (!desktop.matches) {
+      const controller = new AbortController();
+      const stop = revealOnScroll(
+        groups,
+        [
+          { opacity: 0, translate: '0 2.4rem', filter: 'blur(5px)' },
+          { opacity: 1, translate: 'none', filter: 'blur(0px)' },
+        ],
+        controller.signal,
+      );
+      clearMobileReveal = () => {
+        controller.abort();
+        stop?.();
+      };
       return;
     }
 
@@ -157,12 +177,13 @@ export function mountAchievementReveal(
   }
 
   reducedMotion.addEventListener('change', syncMotion, { signal });
-  desktop.addEventListener('change', schedule, { signal });
+  desktop.addEventListener('change', syncMotion, { signal });
   window.addEventListener('scroll', schedule, { passive: true, signal });
   window.addEventListener('resize', schedule, { signal });
   syncMotion();
 
   return () => {
+    clearMobileReveal?.();
     clear();
     if (introduction) scene.replaceWith(...stage.childNodes);
   };

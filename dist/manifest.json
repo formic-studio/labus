@@ -7,6 +7,10 @@
     "file": "chunks/polish-typography-yflfHwUi.js",
     "name": "polish-typography"
   },
+  "_scroll-reveal-BMgGGEFa.js": {
+    "file": "chunks/scroll-reveal-BMgGGEFa.js",
+    "name": "scroll-reveal"
+  },
   "src/assets/about/achievement-arrow.svg": {
     "file": "assets/achievement-arrow-BuJg6gec.svg",
     "src": "src/assets/about/achievement-arrow.svg"
@@ -92,10 +96,13 @@
     "isDynamicEntry": true
   },
   "src/ts/components/achievements.ts": {
-    "file": "chunks/achievements-nMteElIm.js",
+    "file": "chunks/achievements-Ca4fvpmK.js",
     "name": "achievements",
     "src": "src/ts/components/achievements.ts",
-    "isDynamicEntry": true
+    "isDynamicEntry": true,
+    "imports": [
+      "_scroll-reveal-BMgGGEFa.js"
+    ]
   },
   "src/ts/components/directional-fill.ts": {
     "file": "chunks/directional-fill-BQZIIDPp.js",
@@ -184,12 +191,6 @@
       "_polish-typography-yflfHwUi.js"
     ]
   },
-  "src/ts/components/scroll-reveal.ts": {
-    "file": "chunks/scroll-reveal-DR_MgcUp.js",
-    "name": "scroll-reveal",
-    "src": "src/ts/components/scroll-reveal.ts",
-    "isDynamicEntry": true
-  },
   "src/ts/components/site-cursor.ts": {
     "file": "chunks/site-cursor-Cw7DHBDp.js",
     "name": "site-cursor",
@@ -222,7 +223,7 @@
     ]
   },
   "src/ts/main.ts": {
-    "file": "main-DSgbd1xJ.js",
+    "file": "main-CKp6tAVg.js",
     "name": "main",
     "src": "src/ts/main.ts",
     "isEntry": true,
@@ -236,7 +237,7 @@
       "src/ts/components/photo-parallax.ts",
       "src/ts/components/photo-stack.ts",
       "src/ts/components/about-question-mark.ts",
-      "src/ts/components/scroll-reveal.ts",
+      "_scroll-reveal-BMgGGEFa.js",
       "src/ts/components/lci-diagram.ts",
       "src/ts/components/lci-measure.ts",
       "src/ts/components/lci-benefits.ts",
