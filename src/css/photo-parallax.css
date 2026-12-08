@@ -25,7 +25,13 @@
 
   [data-photo-parallax-active] > .photo-parallax-media,
   [data-photo-parallax='background'][data-photo-parallax-active]::before {
-    transform: translateY(var(--photo-parallax-y, 0%)) scale(1.15);
+    transform: translateY(calc(var(--photo-parallax-y, 0%) * var(--photo-parallax-strength, 1)))
+      scale(calc(1 + 0.15 * var(--photo-parallax-strength, 1)));
+  }
+
+  [data-photo-parallax-active]:is([data-component='photo-reveal'], [data-design-approach-photo])
+    > .photo-parallax-media {
+    --photo-parallax-strength: 1.3;
   }
 
   [data-photo-parallax-active] > .photo-parallax-media > :is(img, picture) {
