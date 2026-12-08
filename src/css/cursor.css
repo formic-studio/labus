@@ -1,10 +1,11 @@
-@media (any-hover: hover) and (any-pointer: fine) {
+@media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
   :where(body.bricks-is-frontend) {
-    --labus-cursor: url('../assets/cursor/dot-sky.png?no-inline') 8 8, auto;
-    --labus-cursor-on-sky: url('../assets/cursor/dot-orange.png?no-inline') 8 8, auto;
+    --labus-cursor-image: url('../assets/cursor/dot-sky.png?no-inline');
     --labus-pointer-color: var(--color-sky, #98c2e5);
     --labus-pointer-halo-color: #c3daee;
-    cursor: var(--labus-cursor);
+    cursor:
+      var(--labus-cursor-image) 8 8,
+      auto;
   }
 
   :where(body.bricks-is-frontend)
@@ -16,13 +17,21 @@
           [data-pillars-drag-ready] *
         )
     ) {
+    --labus-cursor-image: url('../assets/cursor/dot-orange.png?no-inline');
     --labus-pointer-color: var(--color-orange, #ff7340);
     --labus-pointer-halo-color: color-mix(in srgb, var(--color-orange, #ff7340) 60%, white);
-    cursor: var(--labus-cursor-on-sky);
+    cursor:
+      var(--labus-cursor-image) 8 8,
+      auto;
   }
 
   :where(body.bricks-is-frontend) :where(:any-link, :any-link *) {
     cursor: var(--labus-link-cursor, pointer);
+  }
+
+  :where(body.bricks-is-frontend)
+    :where(a:any-link[target='_blank' i], a:any-link[target='_blank' i] *) {
+    cursor: var(--labus-link-cursor, var(--labus-cursor-image) 8 8, default) !important;
   }
 
   :where(body.bricks-is-frontend) :where(:disabled, [aria-disabled='true']) {
@@ -141,12 +150,5 @@
   36.759%,
   100% {
     opacity: 0;
-  }
-}
-
-@media (forced-colors: active) {
-  :where(body.bricks-is-frontend) {
-    --labus-cursor: auto;
-    --labus-cursor-on-sky: auto;
   }
 }
