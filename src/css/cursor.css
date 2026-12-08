@@ -1,0 +1,48 @@
+@media (any-hover: hover) and (any-pointer: fine) {
+  :where(body.bricks-is-frontend) {
+    --labus-cursor: url('../assets/cursor/dot-sky.png?no-inline') 4 4, auto;
+    --labus-cursor-on-sky: url('../assets/cursor/dot-orange.png?no-inline') 4 4, auto;
+    cursor: var(--labus-cursor);
+  }
+
+  :where(body.bricks-is-frontend)
+    :where(
+      .intro-card[data-tone='dark'],
+      .collaboration-offer--sky,
+      .lci-pill:not(.lci-pill--cream),
+      .lci-pillar:is([data-pillar='mikroklimat'], [data-pillar='zdrowie']):not(
+          [data-pillars-drag-ready] *
+        )
+    ) {
+    cursor: var(--labus-cursor-on-sky);
+  }
+
+  :where(body.bricks-is-frontend) :where(:any-link, :any-link *) {
+    cursor: pointer;
+  }
+
+  :where(body.bricks-is-frontend)
+    :where(
+      textarea,
+      input:not([type]),
+      input:is(
+        [type='text'],
+        [type='email'],
+        [type='password'],
+        [type='search'],
+        [type='tel'],
+        [type='url'],
+        [type='number']
+      ),
+      [contenteditable]:not([contenteditable='false'])
+    ) {
+    cursor: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(body.bricks-is-frontend) {
+    --labus-cursor: auto;
+    --labus-cursor-on-sky: auto;
+  }
+}

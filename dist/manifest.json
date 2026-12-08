@@ -27,6 +27,14 @@
     "file": "assets/wordmark-rHg1aGD7.svg",
     "src": "src/assets/contact/wordmark.svg"
   },
+  "src/assets/cursor/dot-orange.png": {
+    "file": "assets/dot-orange-CSl0CJ2Z.png",
+    "src": "src/assets/cursor/dot-orange.png"
+  },
+  "src/assets/cursor/dot-sky.png": {
+    "file": "assets/dot-sky-Y8Ed9_Ui.png",
+    "src": "src/assets/cursor/dot-sky.png"
+  },
   "src/assets/intro/narzedzie.svg": {
     "file": "assets/narzedzie-ZCAJTs2X.svg",
     "src": "src/assets/intro/narzedzie.svg"
@@ -196,7 +204,7 @@
     ]
   },
   "src/ts/main.ts": {
-    "file": "main-t3k15iIN.js",
+    "file": "main-D6u2i0Ys.js",
     "name": "main",
     "src": "src/ts/main.ts",
     "isEntry": true,
@@ -222,9 +230,11 @@
       "src/ts/components/example-disclosure.ts"
     ],
     "css": [
-      "assets/main-p9wBxsEj.css"
+      "assets/main-I_Ja0j_7.css"
     ],
     "assets": [
+      "assets/dot-sky-Y8Ed9_Ui.png",
+      "assets/dot-orange-CSl0CJ2Z.png",
       "assets/nauka-BhM8QwP2.svg",
       "assets/wdrozenie-CB9m86cO.svg",
       "assets/narzedzie-ZCAJTs2X.svg",
