@@ -3,6 +3,7 @@
     --labus-cursor: url('../assets/cursor/dot-sky.png?no-inline') 8 8, auto;
     --labus-cursor-on-sky: url('../assets/cursor/dot-orange.png?no-inline') 8 8, auto;
     --labus-pointer-color: var(--color-sky, #98c2e5);
+    --labus-pointer-halo-color: #c3daee;
     cursor: var(--labus-cursor);
   }
 
@@ -16,11 +17,16 @@
         )
     ) {
     --labus-pointer-color: var(--color-orange, #ff7340);
+    --labus-pointer-halo-color: color-mix(in srgb, var(--color-orange, #ff7340) 60%, white);
     cursor: var(--labus-cursor-on-sky);
   }
 
   :where(body.bricks-is-frontend) :where(:any-link, :any-link *) {
-    cursor: pointer;
+    cursor: var(--labus-link-cursor, pointer);
+  }
+
+  :where(body.bricks-is-frontend) :where(:disabled, [aria-disabled='true']) {
+    --labus-link-cursor: pointer;
   }
 
   :where(body.bricks-is-frontend)
@@ -47,6 +53,10 @@
 }
 
 @media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
+  [data-labus-pointer-ready] {
+    --labus-link-cursor: none;
+  }
+
   [data-labus-pointer-target] {
     cursor: none !important;
   }
@@ -64,18 +74,29 @@
   }
 
   [data-labus-pointer][data-visible]::before {
-    display: block;
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    z-index: 1;
+    inset: 0;
     background: var(--labus-pointer-color);
     mask: url('../assets/cursor/pointer.svg?no-inline') center no-repeat;
     content: '';
   }
-}
 
-@media (prefers-reduced-motion: no-preference) {
-  [data-labus-pointer][data-visible]::before {
-    animation: labus-pointer-pulse 2s linear infinite alternate;
+  @media (prefers-reduced-motion: no-preference) {
+    [data-labus-pointer][data-visible]::before {
+      animation: labus-pointer-pulse 2s linear infinite alternate;
+    }
+
+    [data-labus-pointer][data-visible]::after {
+      position: absolute;
+      inset: 0;
+      background: var(--labus-pointer-halo-color);
+      mask: url('../assets/cursor/pointer-halo.svg?no-inline') center no-repeat;
+      animation:
+        labus-pointer-halo-scale 2s linear infinite alternate,
+        labus-pointer-halo-opacity 2s linear infinite alternate;
+      content: '';
+    }
   }
 }
 
@@ -88,6 +109,38 @@
   23.846%,
   100% {
     transform: scale(1.8, 1.799999);
+  }
+}
+
+@keyframes labus-pointer-halo-scale {
+  0% {
+    transform: scale(1);
+  }
+
+  11.067% {
+    animation-timing-function: cubic-bezier(0.258, 0, 0.229, 1);
+    transform: scale(1);
+  }
+
+  33.636%,
+  100% {
+    transform: scale(3.03, 3.029995);
+  }
+}
+
+@keyframes labus-pointer-halo-opacity {
+  0% {
+    opacity: 1;
+  }
+
+  11.053% {
+    animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1);
+    opacity: 1;
+  }
+
+  36.759%,
+  100% {
+    opacity: 0;
   }
 }
 

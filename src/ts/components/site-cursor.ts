@@ -1,7 +1,9 @@
+import haloUrl from '../../assets/cursor/pointer-halo.svg?no-inline';
 import pointerUrl from '../../assets/cursor/pointer.svg?no-inline';
 
 const targetAttribute = 'data-labus-pointer-target';
-const pointerColor = '--labus-pointer-color';
+const readyAttribute = 'data-labus-pointer-ready';
+const colorProperties = ['--labus-pointer-color', '--labus-pointer-halo-color'];
 
 export function mount(element: Element, signal: AbortSignal): (() => void) | undefined {
   if (!CSS.supports('mask-image', 'url("")')) return;
@@ -13,9 +15,10 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
   marker.setAttribute('data-labus-pointer', '');
   marker.setAttribute('aria-hidden', 'true');
   element.append(marker);
-  const asset = new Image();
+  const assets = [pointerUrl, haloUrl].map((url) => ({ url, image: new Image() }));
 
-  let assetReady = false;
+  let pendingAssets = assets.length;
+  let assetsRequested = false;
   let point: { x: number; y: number } | undefined;
   let frame: number | undefined;
   let target: Element | undefined;
@@ -28,7 +31,9 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
 
   function paint(): void {
     frame = undefined;
-    if (!point || !assetReady) return;
+    if (!point || pendingAssets) return;
+
+    element.toggleAttribute(readyAttribute, true);
 
     const { x, y } = point;
     const hovered = document.elementFromPoint(x, y);
@@ -42,29 +47,43 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
       target = undefined;
 
       const style = getComputedStyle(hovered);
-      if (style.cursor !== 'pointer') {
+      const linkWithHiddenCursor = style.cursor === 'none' && hovered.closest(':any-link');
+      if (style.cursor !== 'pointer' && !linkWithHiddenCursor) {
         marker.removeAttribute('data-visible');
         return;
       }
 
-      marker.style.setProperty(pointerColor, style.getPropertyValue(pointerColor));
+      for (const color of colorProperties) {
+        marker.style.setProperty(color, style.getPropertyValue(color));
+      }
       hovered.setAttribute(targetAttribute, '');
       target = hovered;
     }
 
     marker.style.translate = `${String(x)}px ${String(y)}px`;
-    marker.setAttribute('data-visible', '');
+    marker.toggleAttribute('data-visible', true);
   }
 
   function schedule(): void {
     if (point) frame ??= window.requestAnimationFrame(paint);
   }
 
-  function reset(): void {
+  function cancelFrame(): void {
     if (frame !== undefined) window.cancelAnimationFrame(frame);
     frame = undefined;
+  }
+
+  function reset(): void {
+    cancelFrame();
     point = undefined;
+    element.removeAttribute(readyAttribute);
     showNativeCursor();
+  }
+
+  function requestAssets(): void {
+    if (assetsRequested) return;
+    assetsRequested = true;
+    for (const { image, url } of assets) image.src = url;
   }
 
   function move(event: PointerEvent): void {
@@ -74,20 +93,27 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
     }
 
     point = { x: event.clientX, y: event.clientY };
-    if (!asset.src) asset.src = pointerUrl;
+    requestAssets();
+    if (event.type === 'pointerover' && !pendingAssets) {
+      cancelFrame();
+      paint();
+      return;
+    }
     schedule();
   }
 
-  asset.addEventListener(
-    'load',
-    () => {
-      assetReady = true;
-      schedule();
-    },
-    { once: true, signal },
-  );
+  for (const { image } of assets) {
+    image.addEventListener(
+      'load',
+      () => {
+        pendingAssets -= 1;
+        if (!pendingAssets) schedule();
+      },
+      { once: true, signal },
+    );
+  }
   document.addEventListener('pointermove', move, { passive: true, signal });
-  document.addEventListener('pointerover', move, { passive: true, signal });
+  document.addEventListener('pointerover', move, { capture: true, passive: true, signal });
   document.addEventListener(
     'pointerout',
     (event) => {
@@ -101,6 +127,7 @@ export function mount(element: Element, signal: AbortSignal): (() => void) | und
   window.addEventListener('resize', schedule, { signal });
   window.addEventListener('scroll', schedule, { capture: true, passive: true, signal });
   media.addEventListener('change', reset, { signal });
+  if (media.matches) requestAssets();
 
   return () => {
     reset();
