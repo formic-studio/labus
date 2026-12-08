@@ -4,6 +4,11 @@ import { createComponentRegistry, type ComponentDefinition } from './core/compon
 
 const components = [
   {
+    name: 'site-cursor',
+    selector: 'body.bricks-is-frontend',
+    load: () => import('./components/site-cursor'),
+  },
+  {
     name: 'polish-typography',
     selector: 'body:lang(pl)',
     load: () => import('./components/polish-typography'),

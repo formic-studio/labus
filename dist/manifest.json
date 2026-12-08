@@ -35,6 +35,10 @@
     "file": "assets/dot-sky-EjWwR2uu.png",
     "src": "src/assets/cursor/dot-sky.png"
   },
+  "src/assets/cursor/pointer.svg": {
+    "file": "assets/pointer-D2C-QTVu.svg",
+    "src": "src/assets/cursor/pointer.svg"
+  },
   "src/assets/intro/narzedzie.svg": {
     "file": "assets/narzedzie-ZCAJTs2X.svg",
     "src": "src/assets/intro/narzedzie.svg"
@@ -182,6 +186,15 @@
     "src": "src/ts/components/scroll-reveal.ts",
     "isDynamicEntry": true
   },
+  "src/ts/components/site-cursor.ts": {
+    "file": "chunks/site-cursor-ebvBmVfa.js",
+    "name": "site-cursor",
+    "src": "src/ts/components/site-cursor.ts",
+    "isDynamicEntry": true,
+    "assets": [
+      "assets/pointer-D2C-QTVu.svg"
+    ]
+  },
   "src/ts/components/site-footer.ts": {
     "file": "chunks/site-footer-QFv-P8fw.js",
     "name": "site-footer",
@@ -204,11 +217,12 @@
     ]
   },
   "src/ts/main.ts": {
-    "file": "main-U6e3rBhT.js",
+    "file": "main-BAyA5kpB.js",
     "name": "main",
     "src": "src/ts/main.ts",
     "isEntry": true,
     "dynamicImports": [
+      "src/ts/components/site-cursor.ts",
       "src/ts/components/polish-typography.ts",
       "src/ts/components/smooth-scroll.ts",
       "src/ts/components/intro.ts",
@@ -230,11 +244,12 @@
       "src/ts/components/example-disclosure.ts"
     ],
     "css": [
-      "assets/main-DCPSxmGB.css"
+      "assets/main-CVMD6E9R.css"
     ],
     "assets": [
       "assets/dot-sky-EjWwR2uu.png",
       "assets/dot-orange-MU0g4daE.png",
+      "assets/pointer-D2C-QTVu.svg",
       "assets/nauka-BhM8QwP2.svg",
       "assets/wdrozenie-CB9m86cO.svg",
       "assets/narzedzie-ZCAJTs2X.svg",

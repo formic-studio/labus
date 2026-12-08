@@ -2,6 +2,7 @@
   :where(body.bricks-is-frontend) {
     --labus-cursor: url('../assets/cursor/dot-sky.png?no-inline') 8 8, auto;
     --labus-cursor-on-sky: url('../assets/cursor/dot-orange.png?no-inline') 8 8, auto;
+    --labus-pointer-color: var(--color-sky, #98c2e5);
     cursor: var(--labus-cursor);
   }
 
@@ -14,6 +15,7 @@
           [data-pillars-drag-ready] *
         )
     ) {
+    --labus-pointer-color: var(--color-orange, #ff7340);
     cursor: var(--labus-cursor-on-sky);
   }
 
@@ -37,6 +39,55 @@
       [contenteditable]:not([contenteditable='false'])
     ) {
     cursor: auto;
+  }
+}
+
+[data-labus-pointer] {
+  display: none;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) and (forced-colors: none) {
+  [data-labus-pointer-target] {
+    cursor: none !important;
+  }
+
+  [data-labus-pointer][data-visible] {
+    position: fixed;
+    z-index: 2147483647;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 16px;
+    height: 16px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  [data-labus-pointer][data-visible]::before {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--labus-pointer-color);
+    mask: url('../assets/cursor/pointer.svg?no-inline') center no-repeat;
+    content: '';
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-labus-pointer][data-visible]::before {
+    animation: labus-pointer-pulse 2s linear infinite alternate;
+  }
+}
+
+@keyframes labus-pointer-pulse {
+  0% {
+    animation-timing-function: cubic-bezier(0.5, 0, 0.504, 1.666);
+    transform: scale(1);
+  }
+
+  23.846%,
+  100% {
+    transform: scale(1.8, 1.799999);
   }
 }
 
