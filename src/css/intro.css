@@ -346,6 +346,7 @@
   [data-intro-motion='pinned'] .intro-hero {
     z-index: 2;
     padding-bottom: max(var(--space-24, 2.4rem), 5.5svh);
+    pointer-events: var(--intro-hero-pointer-events, auto);
   }
 
   [data-intro-motion='pinned'] .intro-hero::after {
@@ -356,6 +357,7 @@
   [data-intro-motion='pinned'] .intro-photo {
     transform: scale(var(--intro-photo-scale, 1));
     clip-path: var(--intro-photo-clip, inset(0));
+    pointer-events: auto;
   }
 
   [data-intro-motion='pinned'] .intro-pillars {

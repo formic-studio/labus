@@ -1,7 +1,7 @@
 @media (any-hover: hover) and (any-pointer: fine) {
   :where(body.bricks-is-frontend) {
-    --labus-cursor: url('../assets/cursor/dot-sky.png?no-inline') 4 4, auto;
-    --labus-cursor-on-sky: url('../assets/cursor/dot-orange.png?no-inline') 4 4, auto;
+    --labus-cursor: url('../assets/cursor/dot-sky.png?no-inline') 8 8, auto;
+    --labus-cursor-on-sky: url('../assets/cursor/dot-orange.png?no-inline') 8 8, auto;
     cursor: var(--labus-cursor);
   }
 

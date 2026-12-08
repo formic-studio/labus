@@ -28,11 +28,11 @@
     "src": "src/assets/contact/wordmark.svg"
   },
   "src/assets/cursor/dot-orange.png": {
-    "file": "assets/dot-orange-CSl0CJ2Z.png",
+    "file": "assets/dot-orange-MU0g4daE.png",
     "src": "src/assets/cursor/dot-orange.png"
   },
   "src/assets/cursor/dot-sky.png": {
-    "file": "assets/dot-sky-Y8Ed9_Ui.png",
+    "file": "assets/dot-sky-EjWwR2uu.png",
     "src": "src/assets/cursor/dot-sky.png"
   },
   "src/assets/intro/narzedzie.svg": {
@@ -102,7 +102,7 @@
     "isDynamicEntry": true
   },
   "src/ts/components/intro.ts": {
-    "file": "chunks/intro-ChbcVHrC.js",
+    "file": "chunks/intro-cBzgj3_u.js",
     "name": "intro",
     "src": "src/ts/components/intro.ts",
     "isDynamicEntry": true,
@@ -204,7 +204,7 @@
     ]
   },
   "src/ts/main.ts": {
-    "file": "main-D6u2i0Ys.js",
+    "file": "main-DGsEmH3A.js",
     "name": "main",
     "src": "src/ts/main.ts",
     "isEntry": true,
@@ -230,11 +230,11 @@
       "src/ts/components/example-disclosure.ts"
     ],
     "css": [
-      "assets/main-I_Ja0j_7.css"
+      "assets/main-GqsZq5ju.css"
     ],
     "assets": [
-      "assets/dot-sky-Y8Ed9_Ui.png",
-      "assets/dot-orange-CSl0CJ2Z.png",
+      "assets/dot-sky-EjWwR2uu.png",
+      "assets/dot-orange-MU0g4daE.png",
       "assets/nauka-BhM8QwP2.svg",
       "assets/wdrozenie-CB9m86cO.svg",
       "assets/narzedzie-ZCAJTs2X.svg",
