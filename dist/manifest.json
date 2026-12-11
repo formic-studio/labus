@@ -223,7 +223,7 @@
     ]
   },
   "src/ts/main.ts": {
-    "file": "main-BOGlg6xI.js",
+    "file": "main-CtHFMXHK.js",
     "name": "main",
     "src": "src/ts/main.ts",
     "isEntry": true,
@@ -250,7 +250,7 @@
       "src/ts/components/example-disclosure.ts"
     ],
     "css": [
-      "assets/main-D4dmqN_e.css"
+      "assets/main-NLHlxFs0.css"
     ],
     "assets": [
       "assets/dot-sky-EjWwR2uu.png",

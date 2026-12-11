@@ -222,6 +222,11 @@
 }
 
 @media (max-width: 767px) {
+  [data-component='intro'] .intro-photo img {
+    /* Center the subject while keeping the portrait aligned with the backdrop. */
+    object-position: 42% 25%;
+  }
+
   [data-component='intro'] .intro-pillars {
     --intro-rail-inset: min(var(--space-18, 1.8rem), 5vw);
     padding-block-start: 7.5rem;
